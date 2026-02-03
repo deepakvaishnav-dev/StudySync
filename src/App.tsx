@@ -1,0 +1,191 @@
+import React, { useState } from "react";
+import { ViewMode } from "./types";
+import type { Note, StudySession } from "./types";
+import Sidebar from "./components/Sidebar";
+import Dashboard from "./components/Dashboard";
+import NotesModule from "./components/NotesModule";
+import ReadingMode from "./components/ReadingMode";
+import QuestionPaperGenerator from "./components/QuestionPaper";
+import StudyPlanner from "./components/StudyPlanner";
+import Login from "./components/Login";
+import Profile from "./components/Profile";
+import { userDataService } from "./services/userData";
+import { Menu } from "lucide-react";
+import SelfAssessment from "./components/SelfAssessment";
+
+const App: React.FC = () => {
+  const [currentView, setCurrentView] = useState<ViewMode>(ViewMode.Dashboard);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [readingNote, setReadingNote] = useState<Note | null>(null);
+  
+  // Auth State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!userDataService.getUserProfile());
+
+  // Listen for auth changes (login/logout from other components)
+  React.useEffect(() => {
+    const handleAuthChange = () => {
+      setIsAuthenticated(!!userDataService.getUserProfile());
+    };
+    window.addEventListener("user-auth-changed", handleAuthChange);
+    return () => window.removeEventListener("user-auth-changed", handleAuthChange);
+  }, []);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+    setCurrentView(ViewMode.Dashboard);
+  };
+
+  const handleLogout = () => {
+    userDataService.logout();
+    setIsAuthenticated(false);
+    setCurrentView(ViewMode.Dashboard);
+  };
+
+  const mockNotes: Note[] = [
+    {
+      id: "1",
+      title: "Cell Biology Fundamentals",
+      content:
+        "# Cell Biology\n## Introduction\nThe cell is the basic unit of life...\n## Key Concepts\n- Cell Membrane\n- Nucleus\n- Mitochondria\n### Summary\nCells are complex and amazing.",
+      subject: "Science",
+      chapter: "Unit 1",
+      type: "text",
+      date: "Oct 24, 2023",
+      tags: ["Important", "Science"],
+      isBookmarked: true,
+    },
+    {
+      id: "2",
+      title: "Linear Algebra Summary",
+      content:
+        "# Linear Algebra\n## Vectors and Matrices\nStudy of systems of linear equations.",
+      subject: "Maths",
+      chapter: "Ch 3",
+      type: "ai",
+      date: "Oct 22, 2023",
+      tags: ["Maths"],
+      isBookmarked: false,
+    },
+  ];
+
+  const mockSessions: StudySession[] = [
+    {
+      id: "s1",
+      topic: "Algebra Basics",
+      subject: "Maths",
+      duration: 45,
+      date: new Date().toISOString().split("T")[0],
+      completed: true,
+      priority: "high",
+    },
+    {
+      id: "s2",
+      topic: "World War II Timeline",
+      subject: "History",
+      duration: 60,
+      date: new Date().toISOString().split("T")[0],
+      completed: false,
+      priority: "medium",
+    },
+    {
+      id: "s3",
+      topic: "Verb Tenses",
+      subject: "English",
+      duration: 30,
+      date: new Date().toISOString().split("T")[0],
+      completed: false,
+      priority: "low",
+    },
+  ];
+
+  // Load initial state from localStorage or fallback to mock data
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const stored = localStorage.getItem("studysync_notes");
+      return stored ? JSON.parse(stored) : mockNotes;
+    } catch {
+      return mockNotes;
+    }
+  });
+
+  const [sessions, setSessions] = useState<StudySession[]>(() => {
+    try {
+      const stored = localStorage.getItem("studysync_sessions");
+      return stored ? JSON.parse(stored) : mockSessions;
+    } catch {
+      return mockSessions;
+    }
+  });
+
+  // Persist notes whenever they change
+  React.useEffect(() => {
+    localStorage.setItem("studysync_notes", JSON.stringify(notes));
+  }, [notes]);
+
+  // Persist sessions whenever they change
+  React.useEffect(() => {
+    localStorage.setItem("studysync_sessions", JSON.stringify(sessions));
+  }, [sessions]);
+
+  const renderContent = () => {
+    switch (currentView) {
+      case ViewMode.Dashboard:
+        return <Dashboard setView={setCurrentView} />;
+      case ViewMode.Notes:
+        return (
+          <NotesModule
+            notes={notes}
+            setNotes={setNotes}
+            onRead={(note) => setReadingNote(note)}
+          />
+        );
+      case ViewMode.Papers:
+        return <QuestionPaperGenerator />;
+      case ViewMode.Planner:
+        return <StudyPlanner sessions={sessions} setSessions={setSessions} />;
+      case ViewMode.Profile:
+        return <Profile onLogout={handleLogout} />;
+      case ViewMode.Assessment:
+        return <SelfAssessment />;
+      default:
+        return <Dashboard setView={setCurrentView} />;
+    }
+  };
+
+  if (!isAuthenticated) {
+    return <Login onLogin={handleLogin} />;
+  }
+
+  return (
+    <div className="min-h-screen flex bg-gray-50">
+      <Sidebar
+        currentView={currentView}
+        setView={setCurrentView}
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
+      />
+
+      <main className="flex-1 lg:ml-64 p-4 md:p-8 lg:p-12 relative">
+        {/* Mobile Header */}
+        <div className="lg:hidden flex items-center gap-4 mb-8">
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            className="p-2 bg-white rounded-xl border border-gray-200 shadow-sm"
+          >
+            <Menu className="w-6 h-6 text-gray-600" />
+          </button>
+          <span className="text-xl font-bold tracking-tight">StudySync</span>
+        </div>
+
+        {renderContent()}
+      </main>
+
+      {/* Fullscreen Reading Mode overlay */}
+      {readingNote && (
+        <ReadingMode note={readingNote} onBack={() => setReadingNote(null)} />
+      )}
+    </div>
+  );
+};
+
+export default App;
