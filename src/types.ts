@@ -7,6 +7,7 @@ export interface StudentProfile {
 export interface UserProfile {
   name: string;
   email: string;
+  parentEmail?: string;
   grade: string;
   joinedDate: string;
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { BookOpen, ArrowRight, Loader2, Sparkles, GraduationCap, Target, Zap, Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
 import { userDataService } from "../services/userData";
+import { reportService } from "../services/reportService";
 
 interface LoginProps {
   onLogin: () => void;
@@ -9,6 +10,7 @@ interface LoginProps {
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [parentEmail, setParentEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [grade, setGrade] = useState("Grade 10");
@@ -55,10 +57,19 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     return { strength: "Strong", color: "bg-green-500", width: "100%" };
   };
 
+  const validateEmail = (email: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !password.trim()) {
       setPasswordError("All fields are required");
+      return;
+    }
+
+    if (parentEmail && !validateEmail(parentEmail)) {
+      setPasswordError("Please enter a valid parent email");
       return;
     }
 
@@ -76,9 +87,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       userDataService.login({
         name,
         email,
+        parentEmail,
         grade,
         joinedDate: new Date().toLocaleDateString(),
       });
+      
+      // Simulate sending login email (now real)
+      reportService.sendLoginSuccessEmail(email, name, parentEmail);
+      
       onLogin();
       setIsLoading(false);
     }, 800);
@@ -198,7 +214,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                   />
                 </div>
 
-                <div className="relative">
+              <div className="relative">
                   <label className="block text-sm font-bold text-gray-700 mb-2">
                     Email Address
                   </label>
@@ -214,6 +230,25 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     onFocus={() => setFocusedField("email")}
+                    onBlur={() => setFocusedField(null)}
+                  />
+                </div>
+
+                <div className="relative">
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Parent's Email Address <span className="text-gray-400 font-normal">(for reports)</span>
+                  </label>
+                  <input
+                    type="email"
+                    className={`w-full bg-gray-50/80 border-2 rounded-xl px-4 py-3.5 outline-none transition-all ${
+                      focusedField === "parentEmail"
+                        ? "border-indigo-500 ring-4 ring-indigo-100 bg-white"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                    placeholder="parent@example.com"
+                    value={parentEmail}
+                    onChange={(e) => setParentEmail(e.target.value)}
+                    onFocus={() => setFocusedField("parentEmail")}
                     onBlur={() => setFocusedField(null)}
                   />
                 </div>

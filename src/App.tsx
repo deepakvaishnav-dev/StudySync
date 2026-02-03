@@ -11,12 +11,43 @@ import Login from "./components/Login";
 import Profile from "./components/Profile";
 import { userDataService } from "./services/userData";
 import { Menu } from "lucide-react";
+import Homepage from "./components/Homepage";
 import SelfAssessment from "./components/SelfAssessment";
+import { reportService } from "./services/reportService";
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewMode>(ViewMode.Dashboard);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [readingNote, setReadingNote] = useState<Note | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
+  
+  // PWA Install State
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [showInstallButton, setShowInstallButton] = useState(false);
+
+  React.useEffect(() => {
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setShowInstallButton(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setShowInstallButton(false);
+    }
+    setDeferredPrompt(null);
+  };
   
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!userDataService.getUserProfile());
@@ -30,6 +61,13 @@ const App: React.FC = () => {
     return () => window.removeEventListener("user-auth-changed", handleAuthChange);
   }, []);
 
+  // Check for weekly report on auth change
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      reportService.checkAndSendWeeklyReport();
+    }
+  }, [isAuthenticated]);
+
   const handleLogin = () => {
     setIsAuthenticated(true);
     setCurrentView(ViewMode.Dashboard);
@@ -39,6 +77,7 @@ const App: React.FC = () => {
     userDataService.logout();
     setIsAuthenticated(false);
     setCurrentView(ViewMode.Dashboard);
+    setShowLogin(false); // Go back to Homepage on logout
   };
 
   const mockNotes: Note[] = [
@@ -101,7 +140,7 @@ const App: React.FC = () => {
   // Load initial state from localStorage or fallback to mock data
   const [notes, setNotes] = useState<Note[]>(() => {
     try {
-      const stored = localStorage.getItem("studysync_notes");
+      const stored = localStorage.getItem(userDataService.getStorageKey("studysync_notes"));
       return stored ? JSON.parse(stored) : mockNotes;
     } catch {
       return mockNotes;
@@ -110,7 +149,7 @@ const App: React.FC = () => {
 
   const [sessions, setSessions] = useState<StudySession[]>(() => {
     try {
-      const stored = localStorage.getItem("studysync_sessions");
+      const stored = localStorage.getItem(userDataService.getStorageKey("studysync_sessions"));
       return stored ? JSON.parse(stored) : mockSessions;
     } catch {
       return mockSessions;
@@ -119,13 +158,53 @@ const App: React.FC = () => {
 
   // Persist notes whenever they change
   React.useEffect(() => {
-    localStorage.setItem("studysync_notes", JSON.stringify(notes));
-  }, [notes]);
+    // Only save if authenticated, or use a default key if allowed for guest (but we want segregation)
+    // Actually, userDataService.getStorageKey handles the fallback to base key if no user, 
+    // but ideally we only save for logged in users or segregate guest.
+    // The current implementation of getStorageKey falls back to base key, which is fine.
+    localStorage.setItem(userDataService.getStorageKey("studysync_notes"), JSON.stringify(notes));
+  }, [notes, isAuthenticated]); // Add isAuthenticated dependency to ensure key updates if it changes
 
   // Persist sessions whenever they change
   React.useEffect(() => {
-    localStorage.setItem("studysync_sessions", JSON.stringify(sessions));
-  }, [sessions]);
+    localStorage.setItem(userDataService.getStorageKey("studysync_sessions"), JSON.stringify(sessions));
+  }, [sessions, isAuthenticated]);
+
+  // Reload data when auth changes
+  React.useEffect(() => {
+    const loadUserData = () => {
+        try {
+            const notesKey = userDataService.getStorageKey("studysync_notes");
+            const sessionsKey = userDataService.getStorageKey("studysync_sessions");
+            
+            const storedNotes = localStorage.getItem(notesKey);
+            const storedSessions = localStorage.getItem(sessionsKey);
+
+            // If user is logged in but no data exists, we might want to start empty or with defaults.
+            // For now, let's stick to the existing logic: use stored or mock.
+            // BUT, for a new user, we probably don't want "mockNotes" from the global scope clogging up their view 
+            // if we want a clean slate. However, the user request says "new student logs in, they should see all the data clearly"
+            // which might imply empty state or onboarding.
+            // The request also says "existing users should see their own data".
+            // If I look at the mockData, it's static.
+            
+            // Refined logic:
+            // If stored exists, use it.
+            // If not, and it's a new user (segregated key), maybe start empty? 
+            // The current initialization uses `mockNotes` if nothing is found.
+            // That means every new user gets the mock notes. That might be intended as "starter data".
+            // I will keep it consistent: update state from the new key.
+            
+            setNotes(storedNotes ? JSON.parse(storedNotes) : mockNotes);
+            setSessions(storedSessions ? JSON.parse(storedSessions) : mockSessions);
+        } catch (error) {
+            console.error("Failed to load user data", error);
+        }
+    };
+
+    window.addEventListener("user-auth-changed", loadUserData);
+    return () => window.removeEventListener("user-auth-changed", loadUserData);
+  }, []);
 
   const renderContent = () => {
     switch (currentView) {
@@ -153,7 +232,16 @@ const App: React.FC = () => {
   };
 
   if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
+    if (showLogin) {
+      return <Login onLogin={handleLogin} />;
+    }
+    return (
+      <Homepage 
+        onLoginClick={() => setShowLogin(true)}
+        onInstallClick={handleInstallClick}
+        showInstallButton={showInstallButton}
+      />
+    );
   }
 
   return (

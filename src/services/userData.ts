@@ -1,4 +1,4 @@
-import type { Note, StudySession } from "../types";
+// Imports removed as they were unused
 
 const STORAGE_KEY = "studysync_user_data";
 
@@ -157,6 +157,13 @@ export const userDataService = {
       });
     }
     return result;
+  },
+
+  // Helper to expose storage key generation for other components
+  getStorageKey: (baseKey: string) => {
+    const profile = getCurrentProfile();
+    if (!profile || !profile.email) return baseKey;
+    return `${baseKey}_${profile.email}`;
   },
 
   // Auth Methods

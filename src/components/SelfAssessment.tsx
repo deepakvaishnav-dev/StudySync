@@ -7,63 +7,64 @@ import {
 } from "lucide-react";
 import { generateQuestionPaper } from "../../geminiService";
 import { userDataService } from "../services/userData";
+import { reportService } from "../services/reportService";
 import type { QuestionPaper, UserProfile } from "../types";
 
 const SelfAssessment: React.FC = () => {
   const [profile] = useState<UserProfile | null>(userDataService.getUserProfile());
-  const [subject, setSubject] = useState(() => localStorage.getItem("sa_subject") || "Science");
-  const [topic, setTopic] = useState(() => localStorage.getItem("sa_topic") || "");
-  const [difficulty, setDifficulty] = useState(() => localStorage.getItem("sa_difficulty") || "medium");
+  const [subject, setSubject] = useState(() => localStorage.getItem(userDataService.getStorageKey("sa_subject")) || "Science");
+  const [topic, setTopic] = useState(() => localStorage.getItem(userDataService.getStorageKey("sa_topic")) || "");
+  const [difficulty, setDifficulty] = useState(() => localStorage.getItem(userDataService.getStorageKey("sa_difficulty")) || "medium");
   const [isGenerating, setIsGenerating] = useState(false);
   
   const [assessment, setAssessment] = useState<QuestionPaper | null>(() => {
     try {
-      const stored = localStorage.getItem("sa_assessment");
+      const stored = localStorage.getItem(userDataService.getStorageKey("sa_assessment"));
       return stored ? JSON.parse(stored) : null;
     } catch { return null; }
   });
 
   const [showAnswers, setShowAnswers] = useState<Record<string, boolean>>(() => {
     try {
-      const stored = localStorage.getItem("sa_showAnswers");
+      const stored = localStorage.getItem(userDataService.getStorageKey("sa_showAnswers"));
       return stored ? JSON.parse(stored) : {};
     } catch { return {}; }
   });
 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>(() => {
     try {
-      const stored = localStorage.getItem("sa_selectedAnswers");
+      const stored = localStorage.getItem(userDataService.getStorageKey("sa_selectedAnswers"));
       return stored ? JSON.parse(stored) : {};
     } catch { return {}; }
   });
 
   const [showAllAnswers, setShowAllAnswers] = useState(() => {
-    return localStorage.getItem("sa_showAllAnswers") === "true";
+    return localStorage.getItem(userDataService.getStorageKey("sa_showAllAnswers")) === "true";
   });
 
   const [isTimerRunning, setIsTimerRunning] = useState(() => {
-    return localStorage.getItem("sa_isTimerRunning") === "true";
+    return localStorage.getItem(userDataService.getStorageKey("sa_isTimerRunning")) === "true";
   });
 
   const [timeElapsed, setTimeElapsed] = useState(() => {
-    return parseInt(localStorage.getItem("sa_timeElapsed") || "0", 10);
+    return parseInt(localStorage.getItem(userDataService.getStorageKey("sa_timeElapsed")) || "0", 10);
   });
 
   // Persistence Effects
-  useEffect(() => { localStorage.setItem("sa_subject", subject); }, [subject]);
-  useEffect(() => { localStorage.setItem("sa_topic", topic); }, [topic]);
-  useEffect(() => { localStorage.setItem("sa_difficulty", difficulty); }, [difficulty]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_subject"), subject); }, [subject]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_topic"), topic); }, [topic]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_difficulty"), difficulty); }, [difficulty]);
   
   useEffect(() => {
-    if (assessment) localStorage.setItem("sa_assessment", JSON.stringify(assessment));
-    else localStorage.removeItem("sa_assessment");
+    if (assessment) localStorage.setItem(userDataService.getStorageKey("sa_assessment"), JSON.stringify(assessment));
+    else localStorage.removeItem(userDataService.getStorageKey("sa_assessment"));
   }, [assessment]);
 
-  useEffect(() => { localStorage.setItem("sa_showAnswers", JSON.stringify(showAnswers)); }, [showAnswers]);
-  useEffect(() => { localStorage.setItem("sa_selectedAnswers", JSON.stringify(selectedAnswers)); }, [selectedAnswers]);
-  useEffect(() => { localStorage.setItem("sa_showAllAnswers", String(showAllAnswers)); }, [showAllAnswers]);
-  useEffect(() => { localStorage.setItem("sa_isTimerRunning", String(isTimerRunning)); }, [isTimerRunning]);
-  useEffect(() => { localStorage.setItem("sa_timeElapsed", String(timeElapsed)); }, [timeElapsed]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_showAnswers"), JSON.stringify(showAnswers)); }, [showAnswers]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_selectedAnswers"), JSON.stringify(selectedAnswers)); }, [selectedAnswers]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_showAllAnswers"), String(showAllAnswers)); }, [showAllAnswers]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_isTimerRunning"), String(isTimerRunning)); }, [isTimerRunning]);
+  useEffect(() => { localStorage.setItem(userDataService.getStorageKey("sa_timeElapsed"), String(timeElapsed)); }, [timeElapsed]);
 
   React.useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -128,7 +129,15 @@ const SelfAssessment: React.FC = () => {
     });
     const total = assessment.questions.length;
     const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
-    return { score: correct, total, percentage };
+    
+    const weakTopics = assessment.questions
+      .filter((q, idx) => {
+        const qId = q.id || idx.toString();
+        return selectedAnswers[qId] !== q.correctAnswer;
+      })
+      .map(q => q.text.substring(0, 50) + "...") || [];
+
+    return { score: correct, total, percentage, weakTopics };
   };
 
   const formatTime = (seconds: number) => {
@@ -167,8 +176,28 @@ const SelfAssessment: React.FC = () => {
 
   const results = calculateScore();
 
+  const handleFinishAssessment = async () => {
+    if (!assessment) return;
+    
+    // Only send report if all questions are answered
+    const isComplete = Object.keys(selectedAnswers).length === assessment.questions.length;
+    
+    if (isComplete) {
+      await reportService.sendTestResult(profile.name, {
+        subject: assessment.subject,
+        score: results.score,
+        total: results.total,
+        percentage: String(results.percentage),
+        weakTopics: results.weakTopics || []
+      });
+    }
+
+    setAssessment(null);
+    setIsTimerRunning(false);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 relative overflow-hidden rounded-lg">
+    <div className="min-h-screen bg-slate-50 relative overflow-hidden rounded-lg">
       {/* Animated grid background */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0" style={{
@@ -189,17 +218,14 @@ const SelfAssessment: React.FC = () => {
           <div className="space-y-12 animate-fadeIn">
             {/* Hero Header */}
             <div className="text-center space-y-6 mb-16">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl shadow-2xl mb-6 animate-float">
-                <BrainCircuit className="w-10 h-10 text-white" />
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-2xl shadow-xl mb-6 animate-float">
+                <BrainCircuit className="w-10 h-10 text-indigo-600" />
               </div>
-              <h1 className="text-6xl md:text-7xl font-black text-white leading-tight">
-                Assessment
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
-                  Laboratory
-                </span>
+              <h1 className="text-6xl md:text-7xl font-black text-slate-900 leading-tight">
+                Assessment - Laboratory
               </h1>
-              <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto font-light leading-relaxed">
-                Welcome, <span className="font-bold text-white">{profile.name.split(' ')[0]}</span>. 
+              <p className="text-xl md:text-2xl text-slate-600 max-w-3xl mx-auto font-light leading-relaxed">
+                Welcome, <span className="font-bold text-slate-900">{profile.name.split(' ')[0]}</span>. 
                 Design your perfect assessment and measure your mastery.
               </p>
             </div>
@@ -208,8 +234,8 @@ const SelfAssessment: React.FC = () => {
             <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
               {/* Left: Form */}
               <div className="lg:col-span-2">
-                <div className="bg-white/10 backdrop-blur-2xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-                  <h2 className="text-2xl font-black text-white mb-8 flex items-center gap-3">
+                <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-xl">
+                  <h2 className="text-2xl font-black text-slate-900 mb-8 flex items-center gap-3">
                     <Sparkles className="w-6 h-6 text-yellow-400" />
                     Create Your Test
                   </h2>
@@ -217,7 +243,7 @@ const SelfAssessment: React.FC = () => {
                   <div className="space-y-6">
                     {/* Subject Selection - Card Grid */}
                     <div>
-                      <label className="text-sm font-bold text-slate-300 mb-4 block uppercase tracking-wider">
+                      <label className="text-sm font-bold text-slate-500 mb-4 block uppercase tracking-wider">
                         Select Subject
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -227,13 +253,13 @@ const SelfAssessment: React.FC = () => {
                             onClick={() => setSubject(subj.name)}
                             className={`p-4 rounded-2xl border-2 transition-all group ${
                               subject === subj.name
-                                ? `bg-gradient-to-br ${subj.color} border-white shadow-xl scale-105`
-                                : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                                ? `bg-gradient-to-br ${subj.color} border-transparent text-white shadow-xl scale-105`
+                                : 'bg-white border-slate-100 hover:border-indigo-100 hover:bg-slate-50'
                             }`}
                           >
                             <div className="text-3xl mb-2">{subj.icon}</div>
                             <p className={`text-xs font-bold ${
-                              subject === subj.name ? 'text-white' : 'text-slate-300'
+                              subject === subj.name ? 'text-white' : 'text-slate-500'
                             }`}>
                               {subj.name}
                             </p>
@@ -244,7 +270,7 @@ const SelfAssessment: React.FC = () => {
 
                     {/* Topic Input */}
                     <div>
-                      <label className="text-sm font-bold text-slate-300 mb-3 block uppercase tracking-wider">
+                      <label className="text-sm font-bold text-slate-500 mb-3 block uppercase tracking-wider">
                         Topic or Chapter
                       </label>
                       <div className="relative">
@@ -254,14 +280,14 @@ const SelfAssessment: React.FC = () => {
                           value={topic}
                           onChange={(e) => setTopic(e.target.value)}
                           placeholder="e.g., Photosynthesis, Quadratic Equations..."
-                          className="w-full bg-white/10 border-2 border-white/20 rounded-2xl pl-12 pr-4 py-4 text-white placeholder-slate-400 font-medium outline-none focus:border-blue-400 focus:bg-white/20 transition-all"
+                          className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-slate-900 placeholder-slate-400 font-medium outline-none focus:border-blue-500 focus:bg-white transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Difficulty Selector */}
                     <div>
-                      <label className="text-sm font-bold text-slate-300 mb-3 block uppercase tracking-wider">
+                      <label className="text-sm font-bold text-slate-500 mb-3 block uppercase tracking-wider">
                         Difficulty Level
                       </label>
                       <div className="grid grid-cols-3 gap-3 bg-white/5 p-2 rounded-2xl">
@@ -276,7 +302,7 @@ const SelfAssessment: React.FC = () => {
                             className={`py-4 rounded-xl text-sm font-bold transition-all ${
                               difficulty === level 
                                 ? `bg-${color}-500 text-white shadow-lg scale-105` 
-                                : 'text-slate-300 hover:text-white hover:bg-white/10'
+                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                             }`}
                           >
                             <div className="text-2xl mb-1">{icon}</div>
@@ -313,22 +339,22 @@ const SelfAssessment: React.FC = () => {
               {/* Right: Info Panel */}
               <div className="space-y-6">
                 {/* Student Card */}
-                <div className="bg-white/10 backdrop-blur-2xl rounded-3xl p-6 border border-white/20 shadow-2xl">
+                <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xl">
                   <div className="flex items-center gap-4 mb-6">
                     <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-xl">
                       {profile.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="text-lg font-black text-white">{profile.name}</h3>
-                      <p className="text-sm text-blue-300 font-medium">{profile.grade}</p>
+                      <h3 className="text-lg font-black text-slate-900">{profile.name}</h3>
+                      <p className="text-sm text-blue-600 font-medium">{profile.grade}</p>
                     </div>
                   </div>
-                  <div className="space-y-3 pt-4 border-t border-white/20">
-                    <div className="flex items-center gap-3 text-sm text-slate-300">
+                  <div className="space-y-3 pt-4 border-t border-slate-100">
+                    <div className="flex items-center gap-3 text-sm text-slate-500">
                       <Calendar className="w-4 h-4" />
                       <span>Joined {profile.joinedDate}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-slate-300">
+                    <div className="flex items-center gap-3 text-sm text-slate-500">
                       <Award className="w-4 h-4" />
                       <span>Assessment Level: Intermediate</span>
                     </div>
@@ -336,9 +362,9 @@ const SelfAssessment: React.FC = () => {
                 </div>
 
                 {/* Features */}
-                <div className="bg-gradient-to-br from-emerald-500/20 to-teal-500/20 backdrop-blur-2xl rounded-3xl p-6 border border-emerald-400/30 shadow-2xl">
-                  <h3 className="text-lg font-black text-white mb-4 flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-6 border border-emerald-100 shadow-xl">
+                  <h3 className="text-lg font-black text-emerald-900 mb-4 flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                     What You'll Get
                   </h3>
                   <ul className="space-y-3">
@@ -348,9 +374,9 @@ const SelfAssessment: React.FC = () => {
                       "Timed practice with performance tracking",
                       "Print-ready assessment papers"
                     ].map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-3 text-sm text-slate-200">
-                        <div className="w-5 h-5 bg-emerald-400/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Check className="w-3 h-3 text-emerald-300" />
+                      <li key={idx} className="flex items-start gap-3 text-sm text-emerald-800">
+                        <div className="w-5 h-5 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Check className="w-3 h-3 text-emerald-600" />
                         </div>
                         <span>{feature}</span>
                       </li>
@@ -360,14 +386,14 @@ const SelfAssessment: React.FC = () => {
 
                 {/* Quick Stats */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-white/10 backdrop-blur-2xl rounded-2xl p-4 border border-white/20">
-                    <Target className="w-6 h-6 text-blue-400 mb-2" />
-                    <p className="text-2xl font-black text-white">87%</p>
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-lg">
+                    <Target className="w-6 h-6 text-blue-500 mb-2" />
+                    <p className="text-2xl font-black text-slate-900">87%</p>
                     <p className="text-xs text-slate-400 font-bold">Avg Score</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-2xl rounded-2xl p-4 border border-white/20">
-                    <TrendingUp className="w-6 h-6 text-emerald-400 mb-2" />
-                    <p className="text-2xl font-black text-white">24</p>
+                  <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-lg">
+                    <TrendingUp className="w-6 h-6 text-emerald-500 mb-2" />
+                    <p className="text-2xl font-black text-slate-900">24</p>
                     <p className="text-xs text-slate-400 font-bold">Tests Done</p>
                   </div>
                 </div>
@@ -379,34 +405,31 @@ const SelfAssessment: React.FC = () => {
             {/* Assessment View */}
             <div className="max-w-5xl mx-auto">
               {/* Sticky Header Bar */}
-              <div className="bg-white/10 backdrop-blur-2xl rounded-3xl p-4 border border-white/20 shadow-2xl mb-8 sticky top-4 z-20">
+              <div className="bg-white/90 backdrop-blur-md rounded-3xl p-4 border border-slate-200 shadow-xl mb-8 sticky top-4 z-20">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <button
-                      onClick={() => {
-                        setAssessment(null);
-                        setIsTimerRunning(false);
-                      }}
-                      className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-white"
+                      onClick={handleFinishAssessment}
+                      className="p-3 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors text-slate-700"
                     >
                       <ArrowRight className="w-5 h-5 rotate-180" />
                     </button>
                     <div>
-                      <h2 className="text-lg font-black text-white flex items-center gap-3">
+                      <h2 className="text-lg font-black text-slate-900 flex items-center gap-3">
                         {assessment.subject} • {assessment.chapter}
                         <span className={`px-2 py-0.5 rounded-lg text-xs font-bold bg-gradient-to-r ${getDifficultyColor(assessment.difficulty)} text-white shadow-lg`}>
                           {assessment.difficulty.toUpperCase()}
                         </span>
                       </h2>
-                      <p className="text-sm text-slate-300 font-medium">{assessment.questions.length} Questions</p>
+                      <p className="text-sm text-slate-500 font-medium">{assessment.questions.length} Questions</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {/* Timer */}
-                    <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl border border-white/20">
-                      <Clock className="w-4 h-4 text-blue-400" />
-                      <span className="text-white font-mono font-bold">{formatTime(timeElapsed)}</span>
+                    <div className="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200">
+                      <Clock className="w-4 h-4 text-blue-600" />
+                      <span className="text-slate-900 font-mono font-bold">{formatTime(timeElapsed)}</span>
                     </div>
 
                     {/* Score */}
@@ -427,7 +450,7 @@ const SelfAssessment: React.FC = () => {
 
                     <button
                       onClick={() => window.print()}
-                      className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-white"
+                      className="p-3 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors text-slate-700"
                     >
                       <Printer className="w-5 h-5" />
                     </button>
@@ -617,10 +640,7 @@ const SelfAssessment: React.FC = () => {
                   </div>
 
                   <button
-                    onClick={() => {
-                      setAssessment(null);
-                      setIsTimerRunning(false);
-                    }}
+                    onClick={handleFinishAssessment}
                     className="px-8 py-3 bg-gradient-to-r from-slate-900 to-slate-800 text-white font-bold rounded-xl hover:shadow-lg transition-all"
                   >
                     Create New Assessment
