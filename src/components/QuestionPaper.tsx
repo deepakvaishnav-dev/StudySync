@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Plus, 
-  BrainCircuit, 
-  Download, 
-  Loader2, 
-  Clock, 
+import {
+  Plus,
+  BrainCircuit,
+  Download,
+  Loader2,
+  Clock,
   ExternalLink,
   Sparkles,
   Target,
@@ -12,7 +12,7 @@ import {
   CheckCircle,
   AlertTriangle,
   BookOpen,
-  Award
+  Award,
 } from "lucide-react";
 import {
   getQuotaStatus,
@@ -27,11 +27,18 @@ import type { QuestionPaper } from "../types";
 const QuestionPaperGenerator: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [subject, setSubject] = useState("Science");
-  const [chapter, setChapter] = useState(() => localStorage.getItem(userDataService.getStorageKey("studysync_paper_topic")) || "");
+  const [chapter, setChapter] = useState(
+    () =>
+      localStorage.getItem(
+        userDataService.getStorageKey("studysync_paper_topic"),
+      ) || "",
+  );
   const [difficulty, setDifficulty] = useState("medium");
   const [currentPaper, setCurrentPaper] = useState<QuestionPaper | null>(() => {
     try {
-      const stored = localStorage.getItem(userDataService.getStorageKey("studysync_current_paper"));
+      const stored = localStorage.getItem(
+        userDataService.getStorageKey("studysync_current_paper"),
+      );
       return stored ? JSON.parse(stored) : null;
     } catch {
       return null;
@@ -42,22 +49,31 @@ const QuestionPaperGenerator: React.FC = () => {
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [evaluations, setEvaluations] = useState<Record<string, boolean>>({}); // For descriptive questions check
   const [showResults, setShowResults] = useState(false);
-  const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({}); // For descriptive
-
+  const [revealedAnswers, setRevealedAnswers] = useState<
+    Record<string, boolean>
+  >({}); // For descriptive
 
   // Persist state
   useEffect(() => {
     if (currentPaper) {
-      localStorage.setItem(userDataService.getStorageKey("studysync_current_paper"), JSON.stringify(currentPaper));
+      localStorage.setItem(
+        userDataService.getStorageKey("studysync_current_paper"),
+        JSON.stringify(currentPaper),
+      );
     } else {
-      localStorage.removeItem(userDataService.getStorageKey("studysync_current_paper"));
+      localStorage.removeItem(
+        userDataService.getStorageKey("studysync_current_paper"),
+      );
     }
   }, [currentPaper]);
 
   useEffect(() => {
-    localStorage.setItem(userDataService.getStorageKey("studysync_paper_topic"), chapter);
+    localStorage.setItem(
+      userDataService.getStorageKey("studysync_paper_topic"),
+      chapter,
+    );
   }, [chapter]);
-  
+
   const [quotaStatus, setQuotaStatus] = useState(getQuotaStatus());
 
   useEffect(() => {
@@ -70,7 +86,11 @@ const QuestionPaperGenerator: React.FC = () => {
   }, []);
 
   const handleResetQuota = () => {
-    if (confirm("Only reset if you have updated your API key (or if using a different one). Continue?")) {
+    if (
+      confirm(
+        "Only reset if you have updated your API key (or if using a different one). Continue?",
+      )
+    ) {
       resetQuotaStatus();
     }
   };
@@ -91,28 +111,27 @@ const QuestionPaperGenerator: React.FC = () => {
       setCurrentPaper(newPaper);
       userDataService.incrementTests();
       userDataService.addStudyHours(15); // Assume 15 mins per test
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      const msg = error?.message || "";
+      const msg = (error as Error)?.message || String(error);
       if (msg.includes("QUOTA_EXHAUSTED")) {
         alert("Daily Quota Exhausted. Please check the warning above.");
       } else {
         alert("Error generating question paper: " + msg);
       }
-    } finally {
     }
   };
 
   const calculateScore = () => {
     if (!currentPaper) return { score: 0, total: 0, percentage: 0 };
-    
+
     let correct = 0;
     const questions = currentPaper.questions;
-    
+
     questions.forEach((q, idx) => {
       const qId = q.id || idx.toString();
-      
-      if (q.type === 'mcq') {
+
+      if (q.type === "mcq") {
         if (userAnswers[qId] === q.correctAnswer) {
           correct++;
         }
@@ -123,7 +142,7 @@ const QuestionPaperGenerator: React.FC = () => {
         }
       }
     });
-    
+
     const total = questions.length;
     const percentage = Math.round((correct / total) * 100);
     return { score: correct, total, percentage };
@@ -131,27 +150,67 @@ const QuestionPaperGenerator: React.FC = () => {
 
   const handleSubmitAssessment = async () => {
     if (!currentPaper) return;
-    
+
     setShowResults(true);
     const { score, total, percentage } = calculateScore();
-    
+
     // Identify weak topics (incorrect MCQs or unmarked descriptive)
-    const weakTopics = currentPaper.questions
-      .filter((q, idx) => {
-        const qId = q.id || idx.toString();
-        if (q.type === 'mcq') return userAnswers[qId] !== q.correctAnswer;
-        return evaluations[qId] !== true;
-      })
-      .map(q => q.text.substring(0, 50) + "...") || [];
+    const weakTopics =
+      currentPaper.questions
+        .filter((q, idx) => {
+          const qId = q.id || idx.toString();
+          if (q.type === "mcq") return userAnswers[qId] !== q.correctAnswer;
+          return evaluations[qId] !== true;
+        })
+        .map((q) => q.text.substring(0, 50) + "...") || [];
+
+    // Prepare detailed questions for report
+    const detailedQuestions = currentPaper.questions.map((q, idx) => {
+      const qId = q.id || idx.toString();
+      const userAnswer =
+        q.type === "mcq"
+          ? userAnswers[qId]
+          : evaluations[qId]
+            ? "Correct (Self-evaluated)"
+            : "Incorrect (Self-evaluated)";
+      const isCorrect =
+        q.type === "mcq"
+          ? userAnswers[qId] === q.correctAnswer
+          : evaluations[qId] === true;
+
+      return {
+        text: q.text,
+        userAnswer: userAnswer || "Not Answered",
+        correctAnswer: q.correctAnswer || "Refer to explanation",
+        isCorrect: isCorrect,
+        explanation: q.explanation,
+      };
+    });
+
+    // Calculate approx time taken based on creation ID (timestamp)
+    let timeTaken = "N/A";
+    if (currentPaper.id && !isNaN(parseInt(currentPaper.id))) {
+      const start = parseInt(currentPaper.id);
+      const end = Date.now();
+      const mins = Math.round((end - start) / 60000);
+      timeTaken = `${mins} minutes`;
+    }
+
+    // console.log("[QuestionPaper] Detailed Questions:", detailedQuestions);
 
     // Send Email
-    await reportService.sendTestResult(userDataService.getUserProfile()?.name || "Student", {
-       subject: currentPaper.subject,
-       score,
-       total,
-       percentage: String(percentage),
-       weakTopics
-    });
+    await reportService.sendTestResult(
+      userDataService.getUserProfile()?.name || "Student",
+      {
+        subject: currentPaper.subject,
+        score,
+        total,
+        percentage: String(percentage),
+        weakTopics,
+        timeTaken,
+        questions: detailedQuestions,
+      },
+    );
   };
 
   const subjects = [
@@ -170,7 +229,7 @@ const QuestionPaperGenerator: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
         
@@ -224,7 +283,7 @@ const QuestionPaperGenerator: React.FC = () => {
         }
         
         .shimmer-bg {
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+          background: linear-linear(90deg, transparent, rgba(255,255,255,0.8), transparent);
           background-size: 1000px 100%;
           animation: shimmer 2s infinite;
         }
@@ -235,26 +294,26 @@ const QuestionPaperGenerator: React.FC = () => {
           border: 1px solid rgba(255, 255, 255, 0.9);
         }
         
-        .gradient-border {
+        .linear-border {
           position: relative;
           background: white;
         }
         
-        .gradient-border::before {
+        .linear-border::before {
           content: '';
           position: absolute;
           inset: -2px;
           border-radius: inherit;
           padding: 2px;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          background: linear-linear(135deg, #667eea 0%, #764ba2 100%);
+          -webkit-mask: linear-linear(#fff 0 0) content-box, linear-linear(#fff 0 0);
           -webkit-mask-composite: xor;
           mask-composite: exclude;
           opacity: 0;
           transition: opacity 0.3s;
         }
         
-        .gradient-border:hover::before {
+        .linear-border:hover::before {
           opacity: 1;
         }
         
@@ -266,7 +325,6 @@ const QuestionPaperGenerator: React.FC = () => {
       `}</style>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
         {/* Quota Status Warning */}
         {quotaStatus.isExhausted && (
           <div className="animate-fadeIn">
@@ -282,7 +340,10 @@ const QuestionPaperGenerator: React.FC = () => {
                   <p className="text-amber-800 mb-4 leading-relaxed">
                     Your free tier API quota has been exhausted. The quota will
                     reset in approximately{" "}
-                    <strong className="font-bold">{quotaStatus.hoursUntilReset} hours</strong>.
+                    <strong className="font-bold">
+                      {quotaStatus.hoursUntilReset} hours
+                    </strong>
+                    .
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <a
@@ -313,29 +374,31 @@ const QuestionPaperGenerator: React.FC = () => {
             <header className="text-center space-y-4">
               <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200 mb-4">
                 <Sparkles className="w-4 h-4 text-indigo-600" />
-                <span className="text-sm font-semibold text-slate-700">AI-Powered Test Generator</span>
+                <span className="text-sm font-semibold text-slate-700">
+                  AI-Powered Test Generator
+                </span>
               </div>
-              
+
               <h1 className="text-5xl sm:text-6xl font-bold text-slate-900 tracking-tight">
                 Question Paper
-                <span className="block bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                <span className="block bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
                   Generator
                 </span>
               </h1>
-              
+
               <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-                Create personalized practice tests tailored to your subject, topic, and difficulty level. 
-                Powered by advanced AI to help you prepare smarter.
+                Create personalized practice tests tailored to your subject,
+                topic, and difficulty level. Powered by advanced AI to help you
+                prepare smarter.
               </p>
             </header>
 
             {/* Main Form */}
             <div className="max-w-5xl mx-auto">
               <div className="glass rounded-3xl p-8 sm:p-12 shadow-2xl">
-                
                 {/* Subject Selection */}
                 <div className="mb-10">
-                  <label className="block text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                  <label className=" text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-indigo-600" />
                     Select Subject
                   </label>
@@ -350,10 +413,14 @@ const QuestionPaperGenerator: React.FC = () => {
                             : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md"
                         }`}
                       >
-                        <div className={`absolute inset-0 bg-gradient-to-br ${subj.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
+                        <div
+                          className={`absolute inset-0 bg-linear-to-br ${subj.color} opacity-0 group-hover:opacity-10 transition-opacity`}
+                        />
                         <div className="relative text-center space-y-2">
                           <div className="text-3xl">{subj.icon}</div>
-                          <div className="text-sm font-bold text-slate-900">{subj.value}</div>
+                          <div className="text-sm font-bold text-slate-900">
+                            {subj.value}
+                          </div>
                         </div>
                         {subject === subj.value && (
                           <div className="absolute top-2 right-2">
@@ -367,7 +434,7 @@ const QuestionPaperGenerator: React.FC = () => {
 
                 {/* Topic Input */}
                 <div className="mb-10">
-                  <label className="block text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                  <label className=" text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
                     <Target className="w-5 h-5 text-indigo-600" />
                     Topic or Chapter Name
                   </label>
@@ -392,7 +459,7 @@ const QuestionPaperGenerator: React.FC = () => {
 
                 {/* Difficulty Selection */}
                 <div className="mb-10">
-                  <label className="block text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                  <label className=" text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
                     <Zap className="w-5 h-5 text-indigo-600" />
                     Difficulty Level
                   </label>
@@ -410,16 +477,20 @@ const QuestionPaperGenerator: React.FC = () => {
                           }`}
                         >
                           <div className="text-center space-y-3">
-                            <Icon className={`w-8 h-8 mx-auto ${
-                              difficulty === diff.value 
-                                ? `text-${diff.color}-600` 
-                                : "text-slate-400 group-hover:text-slate-600"
-                            }`} />
-                            <div className={`text-lg font-bold ${
-                              difficulty === diff.value 
-                                ? `text-${diff.color}-900` 
-                                : "text-slate-700"
-                            }`}>
+                            <Icon
+                              className={`w-8 h-8 mx-auto ${
+                                difficulty === diff.value
+                                  ? `text-${diff.color}-600`
+                                  : "text-slate-400 group-hover:text-slate-600"
+                              }`}
+                            />
+                            <div
+                              className={`text-lg font-bold ${
+                                difficulty === diff.value
+                                  ? `text-${diff.color}-900`
+                                  : "text-slate-700"
+                              }`}
+                            >
                               {diff.label}
                             </div>
                           </div>
@@ -430,28 +501,31 @@ const QuestionPaperGenerator: React.FC = () => {
                 </div>
 
                 {/* AI Info & Generate Button */}
-                <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-8 border-2 border-indigo-100">
+                <div className="bg-linear-to-br from-indigo-50 to-purple-50 rounded-2xl p-8 border-2 border-indigo-100">
                   <div className="flex flex-col md:flex-row items-center gap-6">
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <div className="w-20 h-20 bg-white rounded-2xl shadow-lg flex items-center justify-center">
                         <BrainCircuit className="w-10 h-10 text-indigo-600" />
                       </div>
                     </div>
-                    
+
                     <div className="flex-1 text-center md:text-left">
                       <h3 className="text-xl font-bold text-slate-900 mb-2">
                         AI-Powered Question Selection
                       </h3>
                       <p className="text-slate-600 leading-relaxed">
-                        Our intelligent system analyzes curriculum standards and learning patterns 
-                        to generate the most relevant questions for your study goals.
+                        Our intelligent system analyzes curriculum standards and
+                        learning patterns to generate the most relevant
+                        questions for your study goals.
                       </p>
                     </div>
-                    
+
                     <button
                       onClick={handleGenerate}
-                      disabled={isGenerating || !chapter || quotaStatus.isExhausted}
-                      className="flex-shrink-0 group relative overflow-hidden bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-105"
+                      disabled={
+                        isGenerating || !chapter || quotaStatus.isExhausted
+                      }
+                      className="shrink-0 group relative overflow-hidden bg-linear-to-r from-indigo-600 to-purple-600 text-white px-8 py-5 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-105"
                     >
                       <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity" />
                       <div className="relative flex items-center gap-3">
@@ -479,17 +553,33 @@ const QuestionPaperGenerator: React.FC = () => {
                 {/* Features */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-8 border-t border-slate-200">
                   {[
-                    { icon: Target, label: "Custom Difficulty", desc: "Tailored to your level" },
-                    { icon: Sparkles, label: "AI Generated", desc: "Smart question selection" },
-                    { icon: Download, label: "Print Ready", desc: "Download as PDF" },
+                    {
+                      icon: Target,
+                      label: "Custom Difficulty",
+                      desc: "Tailored to your level",
+                    },
+                    {
+                      icon: Sparkles,
+                      label: "AI Generated",
+                      desc: "Smart question selection",
+                    },
+                    {
+                      icon: Download,
+                      label: "Print Ready",
+                      desc: "Download as PDF",
+                    },
                   ].map((feature, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div className="p-2 bg-indigo-100 rounded-lg">
                         <feature.icon className="w-5 h-5 text-indigo-600" />
                       </div>
                       <div>
-                        <div className="font-bold text-slate-900">{feature.label}</div>
-                        <div className="text-sm text-slate-600">{feature.desc}</div>
+                        <div className="font-bold text-slate-900">
+                          {feature.label}
+                        </div>
+                        <div className="text-sm text-slate-600">
+                          {feature.desc}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -508,11 +598,11 @@ const QuestionPaperGenerator: React.FC = () => {
                 <Plus className="w-5 h-5 rotate-45" />
                 Generate Another
               </button>
-              
+
               <div className="flex gap-3">
                 <button
                   onClick={() => window.print()}
-                  className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                  className="flex items-center gap-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:scale-105"
                 >
                   <Download className="w-5 h-5" />
                   Download PDF
@@ -523,7 +613,7 @@ const QuestionPaperGenerator: React.FC = () => {
             {/* Question Paper */}
             <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden print:shadow-none print:border-none">
               {/* Header */}
-              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8 sm:p-12 text-center">
+              <div className="bg-linear-to-r from-indigo-600 to-purple-600 text-white p-8 sm:p-12 text-center">
                 <div className="max-w-3xl mx-auto space-y-4">
                   <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
                     Practice Question Paper
@@ -539,7 +629,9 @@ const QuestionPaperGenerator: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-xl">
                       <Zap className="w-4 h-4" />
-                      <span className="capitalize">{currentPaper.difficulty}</span>
+                      <span className="capitalize">
+                        {currentPaper.difficulty}
+                      </span>
                     </div>
                   </div>
                   <div className="text-indigo-100 text-sm">
@@ -551,60 +643,83 @@ const QuestionPaperGenerator: React.FC = () => {
               {/* Content */}
               <div className="p-8 sm:p-12 space-y-12">
                 {/* Section 1: MCQs */}
-                {currentPaper.questions.filter((q) => q.type === "mcq").length > 0 && (
+                {currentPaper.questions.filter((q) => q.type === "mcq").length >
+                  0 && (
                   <section>
                     <div className="flex items-center gap-4 mb-8 pb-4 border-b-2 border-indigo-100">
-                      <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                      <div className="w-12 h-12 bg-linear-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
                         A
                       </div>
                       <h2 className="text-2xl font-bold text-slate-900">
                         Multiple Choice Questions
                       </h2>
                     </div>
-                    
+
                     <div className="space-y-10">
                       {currentPaper.questions
                         .filter((q) => q.type === "mcq")
                         .map((q, idx) => (
                           <div key={idx} className="space-y-4">
                             <div className="flex gap-4">
-                              <span className="flex-shrink-0 w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center font-bold">
+                              <span className="shrink-0 w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center font-bold">
                                 {idx + 1}
                               </span>
                               <p className="text-lg font-semibold text-slate-900 leading-relaxed">
                                 {q.text}
                               </p>
                             </div>
-                            
+
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-12">
                               {q.options?.map((opt, oIdx) => {
                                 const qId = q.id || idx.toString();
                                 const optLabel = String.fromCharCode(65 + oIdx);
-                                const isSelected = userAnswers[qId] === optLabel;
+                                const isSelected =
+                                  userAnswers[qId] === optLabel;
                                 const isCorrect = q.correctAnswer === optLabel;
-                                
-                                let borderClass = "border-slate-200 bg-slate-50";
+
+                                let borderClass =
+                                  "border-slate-200 bg-slate-50";
                                 if (showResults) {
-                                  if (isCorrect) borderClass = "border-green-500 bg-green-50";
-                                  else if (isSelected && !isCorrect) borderClass = "border-red-500 bg-red-50";
+                                  if (isCorrect)
+                                    borderClass =
+                                      "border-green-500 bg-green-50";
+                                  else if (isSelected && !isCorrect)
+                                    borderClass = "border-red-500 bg-red-50";
                                 } else if (isSelected) {
-                                  borderClass = "border-indigo-500 bg-indigo-50";
+                                  borderClass =
+                                    "border-indigo-500 bg-indigo-50";
                                 }
 
                                 return (
                                   <button
                                     key={oIdx}
-                                    onClick={() => !showResults && setUserAnswers(prev => ({...prev, [qId]: optLabel}))}
-                                    className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-colors text-left ${borderClass} ${!showResults && 'hover:border-indigo-300'}`}
+                                    onClick={() =>
+                                      !showResults &&
+                                      setUserAnswers((prev) => ({
+                                        ...prev,
+                                        [qId]: optLabel,
+                                      }))
+                                    }
+                                    className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-colors text-left ${borderClass} ${!showResults && "hover:border-indigo-300"}`}
                                   >
-                                    <span className={`flex-shrink-0 w-6 h-6 border-2 rounded-full flex items-center justify-center text-xs font-bold ${
-                                      showResults && isCorrect ? "bg-green-500 border-green-500 text-white" :
-                                      showResults && isSelected && !isCorrect ? "bg-red-500 border-red-500 text-white" :
-                                      isSelected ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-300 text-slate-600"
-                                    }`}>
+                                    <span
+                                      className={`shrink-0 w-6 h-6 border-2 rounded-full flex items-center justify-center text-xs font-bold ${
+                                        showResults && isCorrect
+                                          ? "bg-green-500 border-green-500 text-white"
+                                          : showResults &&
+                                              isSelected &&
+                                              !isCorrect
+                                            ? "bg-red-500 border-red-500 text-white"
+                                            : isSelected
+                                              ? "bg-indigo-600 border-indigo-600 text-white"
+                                              : "bg-white border-slate-300 text-slate-600"
+                                      }`}
+                                    >
                                       {optLabel}
                                     </span>
-                                    <span className="text-slate-700">{opt}</span>
+                                    <span className="text-slate-700">
+                                      {opt}
+                                    </span>
                                   </button>
                                 );
                               })}
@@ -616,67 +731,101 @@ const QuestionPaperGenerator: React.FC = () => {
                 )}
 
                 {/* Section 2: Descriptive */}
-                {currentPaper.questions.filter((q) => q.type !== "mcq").length > 0 && (
+                {currentPaper.questions.filter((q) => q.type !== "mcq").length >
+                  0 && (
                   <section>
                     <div className="flex items-center gap-4 mb-8 pb-4 border-b-2 border-purple-100">
-                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                      <div className="w-12 h-12 bg-linear-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
                         B
                       </div>
                       <h2 className="text-2xl font-bold text-slate-900">
                         Descriptive Questions
                       </h2>
                     </div>
-                    
+
                     <div className="space-y-10">
                       {currentPaper.questions
                         .filter((q) => q.type !== "mcq")
                         .map((q, idx) => (
                           <div key={idx} className="space-y-6">
                             <div className="flex gap-4">
-                              <span className="flex-shrink-0 w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center font-bold">
+                              <span className="shrink-0 w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center font-bold">
                                 {idx + 1}
                               </span>
                               <p className="text-lg font-semibold text-slate-900 leading-relaxed">
                                 {q.text}
                               </p>
                             </div>
-                            
+
                             {/* Answer Space - Interactive */}
                             <div className="pl-12 space-y-4 no-print">
                               <textarea
                                 className="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-purple-500 outline-none h-32 resize-none"
                                 placeholder="Type your answer here..."
-                                value={userAnswers[q.id || idx.toString()] || ""}
-                                onChange={(e) => !showResults && setUserAnswers(prev => ({...prev, [q.id || idx.toString()]: e.target.value}))}
+                                value={
+                                  userAnswers[q.id || idx.toString()] || ""
+                                }
+                                onChange={(e) =>
+                                  !showResults &&
+                                  setUserAnswers((prev) => ({
+                                    ...prev,
+                                    [q.id || idx.toString()]: e.target.value,
+                                  }))
+                                }
                                 disabled={showResults}
                               />
-                              
+
                               <div className="flex gap-3">
                                 <button
-                                  onClick={() => setRevealedAnswers(prev => ({...prev, [q.id || idx.toString()]: true}))}
+                                  onClick={() =>
+                                    setRevealedAnswers((prev) => ({
+                                      ...prev,
+                                      [q.id || idx.toString()]: true,
+                                    }))
+                                  }
                                   className="text-sm font-bold text-purple-600 hover:text-purple-700"
                                 >
-                                  {revealedAnswers[q.id || idx.toString()] ? "Hide Answer Key" : "Reveal Answer Key"}
+                                  {revealedAnswers[q.id || idx.toString()]
+                                    ? "Hide Answer Key"
+                                    : "Reveal Answer Key"}
                                 </button>
                               </div>
 
                               {revealedAnswers[q.id || idx.toString()] && (
                                 <div className="bg-purple-50 p-4 rounded-xl border border-purple-100 animate-fadeIn">
-                                  <p className="font-bold text-purple-900 mb-2">Model Answer / Key Points:</p>
-                                  <p className="text-purple-800">{q.explanation || q.correctAnswer || "No model answer provided."}</p>
-                                  
+                                  <p className="font-bold text-purple-900 mb-2">
+                                    Model Answer / Key Points:
+                                  </p>
+                                  <p className="text-purple-800">
+                                    {q.explanation ||
+                                      q.correctAnswer ||
+                                      "No model answer provided."}
+                                  </p>
+
                                   {!showResults && (
                                     <div className="mt-4 flex gap-3">
-                                      <p className="text-sm font-bold text-slate-500 py-2">Did you get it right?</p>
+                                      <p className="text-sm font-bold text-slate-500 py-2">
+                                        Did you get it right?
+                                      </p>
                                       <button
-                                        onClick={() => setEvaluations(prev => ({...prev, [q.id || idx.toString()]: true}))}
-                                        className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${evaluations[q.id || idx.toString()] === true ? 'bg-green-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-green-50'}`}
+                                        onClick={() =>
+                                          setEvaluations((prev) => ({
+                                            ...prev,
+                                            [q.id || idx.toString()]: true,
+                                          }))
+                                        }
+                                        className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${evaluations[q.id || idx.toString()] === true ? "bg-green-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-green-50"}`}
                                       >
                                         Yes, Correct
                                       </button>
                                       <button
-                                        onClick={() => setEvaluations(prev => ({...prev, [q.id || idx.toString()]: false}))}
-                                        className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${evaluations[q.id || idx.toString()] === false ? 'bg-red-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-red-50'}`}
+                                        onClick={() =>
+                                          setEvaluations((prev) => ({
+                                            ...prev,
+                                            [q.id || idx.toString()]: false,
+                                          }))
+                                        }
+                                        className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${evaluations[q.id || idx.toString()] === false ? "bg-red-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-red-50"}`}
                                       >
                                         No, Needs Work
                                       </button>
@@ -703,57 +852,65 @@ const QuestionPaperGenerator: React.FC = () => {
                   <div className="mb-8 no-print">
                     <button
                       onClick={handleSubmitAssessment}
-                      className="px-12 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xl rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all"
+                      className="px-12 py-4 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-bold text-xl rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all"
                     >
                       Submit & Check Score
                     </button>
                     <p className="mt-4 text-slate-500 text-sm">
-                      Evaluate your answers, get your score, and receive an email report.
+                      Evaluate your answers, get your score, and receive an
+                      email report.
                     </p>
                   </div>
                 )}
-                
+
                 {showResults && (
-                   <div className="mx-auto max-w-4xl mb-8 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-8 text-white shadow-2xl animate-fade-in-up no-print text-left">
-                      <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                        <div>
-                          <h2 className="text-3xl font-black mb-2">Assessment Complete!</h2>
-                          <p className="text-indigo-100 mb-6">Your results have been emailed to your registered addresses.</p>
-                          
-                          <div className="flex gap-4">
-                            <div className="bg-white/20 backdrop-blur rounded-2xl p-4 min-w-[100px]">
-                              <div className="text-sm opacity-80 mb-1">Score</div>
-                              <div className="text-3xl font-black">
-                                {calculateScore().score}/{calculateScore().total}
-                              </div>
+                  <div className="mx-auto max-w-4xl mb-8 bg-linear-to-br from-indigo-600 to-purple-700 rounded-3xl p-8 text-white shadow-2xl animate-fade-in-up no-print text-left">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                      <div>
+                        <h2 className="text-3xl font-black mb-2">
+                          Assessment Complete!
+                        </h2>
+                        <p className="text-indigo-100 mb-6">
+                          Your results have been emailed to your registered
+                          addresses.
+                        </p>
+
+                        <div className="flex gap-4">
+                          <div className="bg-white/20 backdrop-blur rounded-2xl p-4 min-w-25">
+                            <div className="text-sm opacity-80 mb-1">Score</div>
+                            <div className="text-3xl font-black">
+                              {calculateScore().score}/{calculateScore().total}
                             </div>
-                            <div className="bg-white/20 backdrop-blur rounded-2xl p-4 min-w-[100px]">
-                              <div className="text-sm opacity-80 mb-1">Percentage</div>
-                              <div className="text-3xl font-black">
-                                {calculateScore().percentage}%
-                              </div>
+                          </div>
+                          <div className="bg-white/20 backdrop-blur rounded-2xl p-4 min-w-25">
+                            <div className="text-sm opacity-80 mb-1">
+                              Percentage
+                            </div>
+                            <div className="text-3xl font-black">
+                              {calculateScore().percentage}%
                             </div>
                           </div>
                         </div>
-                        
-                        <div className="bg-white/10 rounded-full p-8">
-                           <Award className="w-16 h-16 text-yellow-300" />
-                        </div>
                       </div>
-                      
-                      <button
-                        onClick={() => {
-                           setShowResults(false);
-                           setUserAnswers({});
-                           setEvaluations({});
-                           setRevealedAnswers({});
-                           setCurrentPaper(null);
-                        }}
-                        className="mt-8 px-8 py-3 bg-white text-indigo-900 font-bold rounded-xl hover:bg-indigo-50 transition-colors"
-                      >
-                         Generate Another Paper
-                      </button>
-                   </div>
+
+                      <div className="bg-white/10 rounded-full p-8">
+                        <Award className="w-16 h-16 text-yellow-300" />
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setShowResults(false);
+                        setUserAnswers({});
+                        setEvaluations({});
+                        setRevealedAnswers({});
+                        setCurrentPaper(null);
+                      }}
+                      className="mt-8 px-8 py-3 bg-white text-indigo-900 font-bold rounded-xl hover:bg-indigo-50 transition-colors"
+                    >
+                      Generate Another Paper
+                    </button>
+                  </div>
                 )}
 
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-8">

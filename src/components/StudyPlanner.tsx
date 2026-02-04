@@ -3,13 +3,11 @@ import {
   Plus,
   Check,
   X,
-  
   ChevronDown,
   Sparkles,
   TrendingUp,
   Calendar as CalendarIcon,
   Timer,
-  
   AlertCircle,
   Award,
   Zap,
@@ -36,7 +34,9 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
   const [newTopic, setNewTopic] = useState("");
   const [newSubject, setNewSubject] = useState("Mathematics");
   const [newDuration, setNewDuration] = useState(45);
-  const [newPriority, setNewPriority] = useState<"low" | "medium" | "high">("medium");
+  const [newPriority, setNewPriority] = useState<"low" | "medium" | "high">(
+    "medium",
+  );
   const [filter, setFilter] = useState<"all" | "completed" | "pending">("all");
 
   const stats = useMemo(() => {
@@ -58,11 +58,20 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
 
   const filteredSessions = useMemo(() => {
     if (filter === "all") return sessions;
-    if (filter === "completed") return sessions.filter(s => s.completed);
-    return sessions.filter(s => !s.completed);
+    if (filter === "completed") return sessions.filter((s) => s.completed);
+    return sessions.filter((s) => !s.completed);
   }, [sessions, filter]);
 
-  const subjects = ["Mathematics", "Physics", "Chemistry", "Biology", "History", "Literature", "Computer Science", "Economics"];
+  const subjects = [
+    "Mathematics",
+    "Physics",
+    "Chemistry",
+    "Biology",
+    "History",
+    "Literature",
+    "Computer Science",
+    "Economics",
+  ];
 
   const addTask = () => {
     if (!newTopic.trim()) return;
@@ -84,8 +93,8 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
   const toggleComplete = (id: string) => {
     setSessions(
       sessions.map((s) =>
-        s.id === id ? { ...s, completed: !s.completed } : s
-      )
+        s.id === id ? { ...s, completed: !s.completed } : s,
+      ),
     );
   };
 
@@ -116,7 +125,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
         
@@ -178,7 +187,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
         .stagger-4 { animation-delay: 0.4s; opacity: 0; }
         
         .shimmer {
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+          background: linear-linear(90deg, transparent, rgba(255,255,255,0.5), transparent);
           background-size: 1000px 100%;
           animation: shimmer 2s infinite;
         }
@@ -203,7 +212,6 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
       `}</style>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
         {/* Header */}
         <header className="animate-slideUp">
           <div className="flex items-start justify-between mb-8">
@@ -212,18 +220,22 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                 Study Planner
               </h1>
               <p className="text-lg text-slate-600 max-w-xl">
-                Design your perfect study session. Track progress, master subjects, 
-                and build momentum toward your academic goals.
+                Design your perfect study session. Track progress, master
+                subjects, and build momentum toward your academic goals.
               </p>
             </div>
-            
+
             <button
               onClick={() => setIsAdding(!isAdding)}
               className="group relative overflow-hidden bg-slate-900 text-white px-8 py-4 rounded-2xl font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-linear-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="relative flex items-center gap-2">
-                {isAdding ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {isAdding ? (
+                  <X className="w-5 h-5" />
+                ) : (
+                  <Plus className="w-5 h-5" />
+                )}
                 {isAdding ? "Cancel" : "New Session"}
               </div>
             </button>
@@ -233,36 +245,50 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 stagger-1 animate-slideUp">
             <div className="glass p-6 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Total Sessions</span>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                  Total Sessions
+                </span>
                 <CalendarIcon className="w-5 h-5 text-blue-500" />
               </div>
-              <div className="text-4xl font-bold text-slate-900">{stats.total}</div>
+              <div className="text-4xl font-bold text-slate-900">
+                {stats.total}
+              </div>
             </div>
-            
+
             <div className="glass p-6 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Completed</span>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                  Completed
+                </span>
                 <Award className="w-5 h-5 text-emerald-500" />
               </div>
-              <div className="text-4xl font-bold text-emerald-600">{stats.completed}</div>
+              <div className="text-4xl font-bold text-emerald-600">
+                {stats.completed}
+              </div>
             </div>
-            
+
             <div className="glass p-6 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">In Progress</span>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                  In Progress
+                </span>
                 <Zap className="w-5 h-5 text-amber-500" />
               </div>
-              <div className="text-4xl font-bold text-amber-600">{stats.pending}</div>
+              <div className="text-4xl font-bold text-amber-600">
+                {stats.pending}
+              </div>
             </div>
-            
+
             <div className="glass p-6 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Study Time</span>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                  Study Time
+                </span>
                 <Timer className="w-5 h-5 text-purple-500" />
               </div>
               <div className="text-4xl font-bold text-slate-900">
                 {Math.floor(stats.totalMinutes / 60)}
-                <span className="text-2xl text-slate-500">h</span> 
+                <span className="text-2xl text-slate-500">h</span>
                 {stats.totalMinutes % 60}
                 <span className="text-2xl text-slate-500">m</span>
               </div>
@@ -276,9 +302,11 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
             <div className="glass p-8 rounded-3xl border-2 border-slate-200 shadow-2xl">
               <div className="flex items-center gap-3 mb-6">
                 <Sparkles className="w-6 h-6 text-blue-600" />
-                <h2 className="text-2xl font-bold text-slate-900">Create New Study Session</h2>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  Create New Study Session
+                </h2>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-semibold text-slate-700 mb-2">
@@ -294,7 +322,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                     onKeyPress={(e) => e.key === "Enter" && addTask()}
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-2">
                     Subject
@@ -305,20 +333,20 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                       value={newSubject}
                       onChange={(e) => setNewSubject(e.target.value)}
                     >
-                      {subjects.map(subject => (
+                      {subjects.map((subject) => (
                         <option key={subject}>{subject}</option>
                       ))}
                     </select>
                     <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
                   </div>
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-2">
                     Duration
                   </label>
                   <div className="flex gap-2">
-                    {[30, 45, 60, 90].map(duration => (
+                    {[30, 45, 60, 90].map((duration) => (
                       <button
                         key={duration}
                         onClick={() => setNewDuration(duration)}
@@ -333,7 +361,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                     ))}
                   </div>
                 </div>
-                
+
                 <div className="md:col-span-2">
                   <label className="block text-sm font-semibold text-slate-700 mb-2">
                     Priority Level
@@ -348,19 +376,21 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                             ? priority === "high"
                               ? "bg-red-600 text-white shadow-lg scale-105"
                               : priority === "medium"
-                              ? "bg-amber-500 text-white shadow-lg scale-105"
-                              : "bg-emerald-600 text-white shadow-lg scale-105"
+                                ? "bg-amber-500 text-white shadow-lg scale-105"
+                                : "bg-emerald-600 text-white shadow-lg scale-105"
                             : "bg-white border-2 border-slate-200 text-slate-600 hover:border-slate-300"
                         }`}
                       >
-                        {priority === "high" && <AlertCircle className="inline w-4 h-4 mr-1" />}
+                        {priority === "high" && (
+                          <AlertCircle className="inline w-4 h-4 mr-1" />
+                        )}
                         {priority}
                       </button>
                     ))}
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={addTask}
@@ -382,17 +412,15 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
 
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
           {/* Sidebar - Progress & Insights */}
           <div className="space-y-6 stagger-3 animate-slideUp">
-            
             {/* Progress Chart */}
             <div className="glass p-6 rounded-3xl">
               <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-blue-600" />
                 Progress
               </h3>
-              
+
               {stats.total > 0 ? (
                 <>
                   <div className="h-48">
@@ -415,21 +443,29 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  
+
                   <div className="space-y-3 mt-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                        <span className="text-sm font-medium text-slate-600">Completed</span>
+                        <span className="text-sm font-medium text-slate-600">
+                          Completed
+                        </span>
                       </div>
-                      <span className="font-bold text-slate-900">{stats.completed}</span>
+                      <span className="font-bold text-slate-900">
+                        {stats.completed}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-3 h-3 rounded-full bg-amber-500" />
-                        <span className="text-sm font-medium text-slate-600">In Progress</span>
+                        <span className="text-sm font-medium text-slate-600">
+                          In Progress
+                        </span>
                       </div>
-                      <span className="font-bold text-slate-900">{stats.pending}</span>
+                      <span className="font-bold text-slate-900">
+                        {stats.pending}
+                      </span>
                     </div>
                   </div>
                 </>
@@ -441,15 +477,16 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
             </div>
 
             {/* Motivation Card */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-purple-600 p-6 rounded-3xl text-white shadow-xl">
+            <div className="relative overflow-hidden bg-linear-to-br from-blue-600 to-purple-600 p-6 rounded-3xl text-white shadow-xl">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16" />
               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12" />
-              
+
               <div className="relative">
                 <Sparkles className="w-8 h-8 mb-4" />
                 <h4 className="text-lg font-bold mb-2">Keep Going!</h4>
                 <p className="text-sm text-blue-100 leading-relaxed">
-                  You've completed {stats.completed} sessions. Every step forward is progress toward mastery.
+                  You've completed {stats.completed} sessions. Every step
+                  forward is progress toward mastery.
                 </p>
               </div>
             </div>
@@ -457,11 +494,12 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
 
           {/* Main Task List */}
           <div className="lg:col-span-3 stagger-4 animate-slideUp">
-            
             {/* Filter Bar */}
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-3xl font-bold text-slate-900">Your Sessions</h2>
-              
+              <h2 className="text-3xl font-bold text-slate-900">
+                Your Sessions
+              </h2>
+
               <div className="flex gap-2 bg-white rounded-xl p-1 shadow-sm border border-slate-200">
                 {(["all", "pending", "completed"] as const).map((f) => (
                   <button
@@ -486,9 +524,12 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                   <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CalendarIcon className="w-10 h-10 text-slate-300" />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-2">No sessions yet</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 mb-2">
+                    No sessions yet
+                  </h3>
                   <p className="text-slate-600 mb-6">
-                    Create your first study session to start tracking your progress
+                    Create your first study session to start tracking your
+                    progress
                   </p>
                   <button
                     onClick={() => setIsAdding(true)}
@@ -502,22 +543,25 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                   <div
                     key={session.id}
                     className="task-card group glass p-6 rounded-2xl border-l-4 hover:shadow-xl"
-                    style={{ 
-                      borderLeftColor: subjectColors[session.subject] || "#64748b",
-                      animationDelay: `${index * 0.05}s`
+                    style={{
+                      borderLeftColor:
+                        subjectColors[session.subject] || "#64748b",
+                      animationDelay: `${index * 0.05}s`,
                     }}
                   >
                     <div className="flex items-start gap-4">
                       {/* Checkbox */}
                       <button
                         onClick={() => toggleComplete(session.id)}
-                        className={`mt-1 flex-shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all ${
+                        className={`mt-1 shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all ${
                           session.completed
                             ? "bg-emerald-500 border-emerald-500"
                             : "border-slate-300 hover:border-blue-500 hover:bg-blue-50"
                         }`}
                       >
-                        {session.completed && <Check className="w-4 h-4 text-white" />}
+                        {session.completed && (
+                          <Check className="w-4 h-4 text-white" />
+                        )}
                       </button>
 
                       {/* Content */}
@@ -530,7 +574,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                           >
                             {session.topic}
                           </h3>
-                          
+
                           <button
                             onClick={() => removeTask(session.id)}
                             className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
@@ -549,11 +593,13 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
                           >
                             {session.subject}
                           </span>
-                          
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getPriorityStyles(session.priority)}`}>
+
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-semibold border ${getPriorityStyles(session.priority)}`}
+                          >
                             {session.priority}
                           </span>
-                          
+
                           <span className="flex items-center gap-1 text-sm text-slate-500">
                             <Timer className="w-4 h-4" />
                             {session.duration} min

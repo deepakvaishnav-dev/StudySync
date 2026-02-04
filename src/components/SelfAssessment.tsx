@@ -183,12 +183,28 @@ const SelfAssessment: React.FC = () => {
     const isComplete = Object.keys(selectedAnswers).length === assessment.questions.length;
     
     if (isComplete) {
+      const detailedQuestions = assessment.questions.map((q, idx) => {
+        const qId = q.id || idx.toString();
+        const userAnswer = selectedAnswers[qId];
+        const isCorrect = userAnswer === q.correctAnswer;
+        
+        return {
+          text: q.text,
+          userAnswer: userAnswer || "Not Answered",
+          correctAnswer: q.correctAnswer,
+          isCorrect: isCorrect,
+          explanation: q.explanation
+        };
+      });
+
       await reportService.sendTestResult(profile.name, {
         subject: assessment.subject,
         score: results.score,
         total: results.total,
         percentage: String(results.percentage),
-        weakTopics: results.weakTopics || []
+        weakTopics: results.weakTopics || [],
+        timeTaken: formatTime(timeElapsed),
+        questions: detailedQuestions
       });
     }
 

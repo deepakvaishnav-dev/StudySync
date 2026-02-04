@@ -68,13 +68,13 @@ const saveUserStats = (stats: UserStats) => {
 
 const updateDailyStats = (
   updater: (todayInfo: DailyActivity) => void,
-  globalUpdater: (stats: UserStats) => void
+  globalUpdater: (stats: UserStats) => void,
 ) => {
   const stats = getUserStats(); // Gets stats for CURRENT user
   const today = getTodayDate();
-  
+
   let todayActivity = stats.dailyHistory.find((d) => d.date === today);
-  
+
   if (!todayActivity) {
     todayActivity = {
       date: today,
@@ -85,9 +85,9 @@ const updateDailyStats = (
     // Keep only last 30 days history
     stats.dailyHistory = [...stats.dailyHistory.slice(-29), todayActivity];
   } else {
-    const index = stats.dailyHistory.findIndex(d => d.date === today);
+    const index = stats.dailyHistory.findIndex((d) => d.date === today);
     if (index !== -1) {
-       stats.dailyHistory[index] = todayActivity;
+      stats.dailyHistory[index] = todayActivity;
     }
   }
 
@@ -107,7 +107,7 @@ const updateDailyStats = (
 
   updater(todayActivity);
   globalUpdater(stats);
-  
+
   saveUserStats(stats);
 };
 
@@ -116,44 +116,56 @@ export const userDataService = {
 
   incrementNotes: () => {
     updateDailyStats(
-      (today) => { today.notesCreated++; },
-      (stats) => { stats.totalNotes++; }
+      (today) => {
+        today.notesCreated++;
+      },
+      (stats) => {
+        stats.totalNotes++;
+      },
     );
   },
 
   incrementTests: () => {
     updateDailyStats(
-      (today) => { today.testsTaken++; },
-      (stats) => { stats.totalTests++; }
+      (today) => {
+        today.testsTaken++;
+      },
+      (stats) => {
+        stats.totalTests++;
+      },
     );
   },
 
   addStudyHours: (minutes: number) => {
     updateDailyStats(
-      (today) => { today.studyMinutes += minutes; },
-      (stats) => { stats.totalStudyMinutes += minutes; }
+      (today) => {
+        today.studyMinutes += minutes;
+      },
+      (stats) => {
+        stats.totalStudyMinutes += minutes;
+      },
     );
   },
-  
+
   getChartData: (days = 7) => {
     const stats = getUserStats();
     const result = [];
     const today = new Date();
-    
+
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date();
       d.setDate(today.getDate() - i);
       const dateStr = d.toISOString().split("T")[0];
-      const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
-      
-      const activity = stats.dailyHistory.find(h => h.date === dateStr);
-      
+      const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
+
+      const activity = stats.dailyHistory.find((h) => h.date === dateStr);
+
       result.push({
         name: dayName,
         date: dateStr,
         hours: activity ? Number((activity.studyMinutes / 60).toFixed(1)) : 0,
         notes: activity ? activity.notesCreated : 0,
-        tests: activity ? activity.testsTaken : 0
+        tests: activity ? activity.testsTaken : 0,
       });
     }
     return result;
@@ -172,12 +184,12 @@ export const userDataService = {
   login: (profile: import("../types").UserProfile) => {
     localStorage.setItem("studysync_user_profile", JSON.stringify(profile));
     // Trigger update so Dashboard re-renders with new user's stats
-    window.dispatchEvent(new Event("user-stats-updated")); 
+    window.dispatchEvent(new Event("user-stats-updated"));
     window.dispatchEvent(new Event("user-auth-changed"));
   },
 
   logout: () => {
     localStorage.removeItem("studysync_user_profile");
     window.dispatchEvent(new Event("user-auth-changed"));
-  }
+  },
 };

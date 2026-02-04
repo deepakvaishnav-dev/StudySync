@@ -253,7 +253,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-1">
+            <h2 className="text-3xl font-bold bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-1">
               Study Materials
             </h2>
             <p className="text-gray-500 text-sm">
@@ -272,7 +272,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
                 onChange={(e) => setFilter(e.target.value)}
               />
             </div>
-            <label className="flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all cursor-pointer shadow-lg shadow-indigo-200 hover:shadow-xl hover:shadow-indigo-300">
+            <label className="flex items-center justify-center gap-2 bg-linear-to-r from-indigo-600 to-purple-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all cursor-pointer shadow-lg shadow-indigo-200 hover:shadow-xl hover:shadow-indigo-300">
               <Upload className="w-4 h-4" />
               Upload
               <input
@@ -286,7 +286,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
         </div>
 
         {/* Filter and Sort Bar */}
-        <div className="flex flex-wrap items-center gap-3 p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl border border-gray-200">
+        <div className="flex flex-wrap items-center gap-3 p-4 bg-linear-to-r from-gray-50 to-gray-100 rounded-2xl border border-gray-200">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-gray-500" />
             <span className="text-sm font-semibold text-gray-700">Filter:</span>
@@ -434,7 +434,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
       )}
 
       {/* AI Generator Box */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-8 text-white shadow-2xl">
+      <div className="relative overflow-hidden bg-linear-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-8 text-white shadow-2xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
         
@@ -530,7 +530,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
         )}
         {filteredNotes.length === 0 && !isUploading && (
           <div className="col-span-full text-center py-16">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full mb-4">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-indigo-100 to-purple-100 rounded-full mb-4">
               <FileText className="w-10 h-10 text-indigo-600" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">
@@ -559,8 +559,8 @@ const NotesModule: React.FC<NotesModuleProps> = ({
                   w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110
                   ${
                     note.type === "ai"
-                      ? "bg-gradient-to-br from-purple-100 to-pink-100 text-purple-600"
-                      : "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600"
+                      ? "bg-linear-to-br from-purple-100 to-pink-100 text-purple-600"
+                      : "bg-linear-to-br from-blue-100 to-indigo-100 text-blue-600"
                   }
                 `}
                 >
@@ -640,7 +640,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
                 {note.tags.map((tag, i) => (
                   <span
                     key={i}
-                    className="px-2.5 py-1 bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 rounded-lg text-[11px] font-bold uppercase tracking-wide border border-indigo-100"
+                    className="px-2.5 py-1 bg-linear-to-r from-indigo-50 to-purple-50 text-indigo-700 rounded-lg text-[11px] font-bold uppercase tracking-wide border border-indigo-100"
                   >
                     {tag}
                   </span>
@@ -648,13 +648,13 @@ const NotesModule: React.FC<NotesModuleProps> = ({
               </div>
             </div>
             <div
-              className={`border-t border-gray-100 p-4 bg-gradient-to-br from-gray-50 to-indigo-50/30 flex items-center gap-2 ${
+              className={`border-t border-gray-100 p-4 bg-linear-to-br from-gray-50 to-indigo-50/30 flex items-center gap-2 ${
                 viewMode === "list" ? "border-t-0 border-l w-48" : ""
               }`}
             >
               <button
                 onClick={() => onRead(note)}
-                className="flex-1 bg-white border border-gray-200 text-gray-700 text-sm font-bold py-2.5 px-4 rounded-xl hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 hover:text-white hover:border-transparent transition-all shadow-sm hover:shadow-md"
+                className="flex-1 bg-white border border-gray-200 text-gray-700 text-sm font-bold py-2.5 px-4 rounded-xl hover:bg-linear-to-r hover:from-indigo-600 hover:to-purple-600 hover:text-white hover:border-transparent transition-all shadow-sm hover:shadow-md"
               >
                 Read
               </button>
@@ -670,7 +670,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
       {editingNote && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
+            <div className="bg-linear-to-r from-indigo-600 to-purple-600 p-6 text-white">
               <div className="flex items-center justify-between">
                 <h3 className="text-2xl font-bold flex items-center gap-2">
                   <Edit3 className="w-6 h-6" />
@@ -717,7 +717,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
               </button>
               <button
                 onClick={handleSaveEdit}
-                className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all flex items-center gap-2 shadow-lg hover:shadow-xl"
+                className="px-6 py-3 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all flex items-center gap-2 shadow-lg hover:shadow-xl"
               >
                 <Check className="w-5 h-5" />
                 Save Changes

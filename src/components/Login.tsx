@@ -107,7 +107,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-linear-to-br from-indigo-50 via-purple-50 to-pink-50 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
@@ -120,14 +120,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         <div className="hidden lg:block space-y-8 px-8">
           <div className="space-y-4">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-14 h-14 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="w-14 h-14 bg-linear-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <BookOpen className="text-white w-7 h-7" />
               </div>
               <h2 className="text-4xl font-black text-gray-900">StudySync</h2>
             </div>
             <h1 className="text-5xl font-black text-gray-900 leading-tight">
               Level up your
-              <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"> learning journey</span>
+              <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"> learning journey</span>
             </h1>
             <p className="text-xl text-gray-600 leading-relaxed">
               Join thousands of students who are achieving their academic goals with AI-powered study tools.
@@ -142,7 +142,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                   key={idx}
                   className="flex items-center gap-4 bg-white/60 backdrop-blur-sm rounded-2xl p-4 border border-white/80 shadow-sm hover:shadow-md transition-all"
                 >
-                  <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-linear-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center shrink-0">
                     <Icon className="text-white w-6 h-6" />
                   </div>
                   <p className="text-gray-700 font-semibold text-lg">{feature.text}</p>
@@ -170,13 +170,13 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         {/* Right side - Login Form */}
         <div className="w-full max-w-md mx-auto lg:mx-0">
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-10 border border-white/50 relative overflow-hidden">
-            {/* Decorative gradient */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full blur-3xl opacity-20 -mr-20 -mt-20" />
+            {/* Decorative linear */}
+            <div className="absolute top-0 right-0 w-40 h-40 bg-linear-to-br from-indigo-400 to-purple-400 rounded-full blur-3xl opacity-20 -mr-20 -mt-20" />
 
             <div className="relative z-10">
               {/* Mobile branding */}
               <div className="lg:hidden text-center mb-8">
-                <div className="w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <div className="w-16 h-16 bg-linear-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <BookOpen className="text-white w-8 h-8" />
                 </div>
                 <h1 className="text-3xl font-black text-gray-900 mb-2">
@@ -376,7 +376,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     ))}
                     <option value="College">College / University</option>
                   </select>
-                  <div className="absolute right-4 top-[44px] pointer-events-none">
+                  <div className="absolute right-4 top-11 pointer-events-none">
                     <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
@@ -385,7 +385,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                 {passwordError && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-                    <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                    <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     <p className="text-sm text-red-600 font-medium">{passwordError}</p>
                   </div>
                 )}
@@ -393,7 +393,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 disabled:opacity-70 disabled:cursor-not-allowed mt-6 group"
+                  className="w-full bg-linear-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 disabled:opacity-70 disabled:cursor-not-allowed mt-6 group"
                 >
                   {isLoading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
