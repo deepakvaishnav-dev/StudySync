@@ -1,5 +1,17 @@
 import React, { useState } from "react";
-import { BookOpen, ArrowRight, Loader2, Sparkles, GraduationCap, Target, Zap, Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
+import {
+  BookOpen,
+  ArrowRight,
+  Loader2,
+  Sparkles,
+  GraduationCap,
+  Target,
+  Zap,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import { userDataService } from "../services/userData";
 import { reportService } from "../services/reportService";
 
@@ -41,9 +53,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     return true;
   };
 
-  const getPasswordStrength = (pass: string): { strength: string; color: string; width: string } => {
+  const getPasswordStrength = (
+    pass: string,
+  ): { strength: string; color: string; width: string } => {
     if (pass.length === 0) return { strength: "", color: "", width: "0%" };
-    
+
     let score = 0;
     if (pass.length >= 8) score++;
     if (pass.length >= 12) score++;
@@ -52,8 +66,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     if (/(?=.*\d)/.test(pass)) score++;
     if (/(?=.*[@$!%*?&])/.test(pass)) score++;
 
-    if (score <= 2) return { strength: "Weak", color: "bg-red-500", width: "33%" };
-    if (score <= 4) return { strength: "Medium", color: "bg-yellow-500", width: "66%" };
+    if (score <= 2)
+      return { strength: "Weak", color: "bg-red-500", width: "33%" };
+    if (score <= 4)
+      return { strength: "Medium", color: "bg-yellow-500", width: "66%" };
     return { strength: "Strong", color: "bg-green-500", width: "100%" };
   };
 
@@ -91,10 +107,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         grade,
         joinedDate: new Date().toLocaleDateString(),
       });
-      
+
       // Simulate sending login email (now real)
       reportService.sendLoginSuccessEmail(email, name, parentEmail);
-      
+
       onLogin();
       setIsLoading(false);
     }, 800);
@@ -127,10 +143,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             </div>
             <h1 className="text-5xl font-black text-gray-900 leading-tight">
               Level up your
-              <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"> learning journey</span>
+              <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                {" "}
+                learning journey
+              </span>
             </h1>
             <p className="text-xl text-gray-600 leading-relaxed">
-              Join thousands of students who are achieving their academic goals with AI-powered study tools.
+              Join thousands of students who are achieving their academic goals
+              with AI-powered study tools.
             </p>
           </div>
 
@@ -145,7 +165,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                   <div className="w-12 h-12 bg-linear-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center shrink-0">
                     <Icon className="text-white w-6 h-6" />
                   </div>
-                  <p className="text-gray-700 font-semibold text-lg">{feature.text}</p>
+                  <p className="text-gray-700 font-semibold text-lg">
+                    {feature.text}
+                  </p>
                 </div>
               );
             })}
@@ -154,22 +176,28 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           <div className="flex items-center gap-8 pt-4">
             <div className="text-center">
               <div className="text-3xl font-black text-indigo-600">50K+</div>
-              <div className="text-sm text-gray-600 font-medium">Active Students</div>
+              <div className="text-sm text-gray-600 font-medium">
+                Active Students
+              </div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-purple-600">4.9★</div>
-              <div className="text-sm text-gray-600 font-medium">User Rating</div>
+              <div className="text-sm text-gray-600 font-medium">
+                User Rating
+              </div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-pink-600">95%</div>
-              <div className="text-sm text-gray-600 font-medium">Success Rate</div>
+              <div className="text-sm text-gray-600 font-medium">
+                Success Rate
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right side - Login Form */}
         <div className="w-full max-w-md mx-auto lg:mx-0">
-          <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-10 border border-white/50 relative overflow-hidden">
+          <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 border border-white/50 relative overflow-hidden">
             {/* Decorative linear */}
             <div className="absolute top-0 right-0 w-40 h-40 bg-linear-to-br from-indigo-400 to-purple-400 rounded-full blur-3xl opacity-20 -mr-20 -mt-20" />
 
@@ -182,12 +210,16 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 <h1 className="text-3xl font-black text-gray-900 mb-2">
                   Welcome to StudySync
                 </h1>
-                <p className="text-gray-600">Start your learning journey today</p>
+                <p className="text-gray-600">
+                  Start your learning journey today
+                </p>
               </div>
 
               <div className="hidden lg:block mb-8">
                 <div className="flex items-center gap-2 mb-3">
-                  <h2 className="text-3xl font-black text-gray-900">Get Started</h2>
+                  <h2 className="text-3xl font-black text-gray-900">
+                    Get Started
+                  </h2>
                   <Sparkles className="w-6 h-6 text-indigo-600" />
                 </div>
                 <p className="text-gray-600">Create your account in seconds</p>
@@ -214,7 +246,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                   />
                 </div>
 
-              <div className="relative">
+                <div className="relative">
                   <label className="block text-sm font-bold text-gray-700 mb-2">
                     Email Address
                   </label>
@@ -236,7 +268,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                 <div className="relative">
                   <label className="block text-sm font-bold text-gray-700 mb-2">
-                    Parent's Email Address <span className="text-gray-400 font-normal">(for reports)</span>
+                    Parent's Email Address{" "}
+                    <span className="text-gray-400 font-normal">
+                      (for reports)
+                    </span>
                   </label>
                   <input
                     type="email"
@@ -280,19 +315,30 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
                     </button>
                   </div>
-                  
+
                   {password && (
                     <div className="mt-2">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-medium text-gray-600">Password strength:</span>
-                        <span className={`text-xs font-bold ${
-                          getPasswordStrength(password).strength === "Strong" ? "text-green-600" :
-                          getPasswordStrength(password).strength === "Medium" ? "text-yellow-600" :
-                          "text-red-600"
-                        }`}>
+                        <span className="text-xs font-medium text-gray-600">
+                          Password strength:
+                        </span>
+                        <span
+                          className={`text-xs font-bold ${
+                            getPasswordStrength(password).strength === "Strong"
+                              ? "text-green-600"
+                              : getPasswordStrength(password).strength ===
+                                  "Medium"
+                                ? "text-yellow-600"
+                                : "text-red-600"
+                          }`}
+                        >
                           {getPasswordStrength(password).strength}
                         </span>
                       </div>
@@ -304,8 +350,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                       </div>
                     </div>
                   )}
-
-        
                 </div>
 
                 <div className="relative">
@@ -321,23 +365,32 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                           ? "border-indigo-500 ring-4 ring-indigo-100 bg-white"
                           : "border-gray-200 hover:border-gray-300"
                       } ${
-                        confirmPassword && password !== confirmPassword ? "border-red-300" : ""
+                        confirmPassword && password !== confirmPassword
+                          ? "border-red-300"
+                          : ""
                       }`}
                       placeholder="Re-enter your password"
                       value={confirmPassword}
                       onChange={(e) => {
                         setConfirmPassword(e.target.value);
-                        if (passwordError === "Passwords do not match") setPasswordError("");
+                        if (passwordError === "Passwords do not match")
+                          setPasswordError("");
                       }}
                       onFocus={() => setFocusedField("confirmPassword")}
                       onBlur={() => setFocusedField(null)}
                     />
                     <button
                       type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                     >
-                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showConfirmPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
                     </button>
                   </div>
                   {confirmPassword && password !== confirmPassword && (
@@ -377,8 +430,18 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     <option value="College">College / University</option>
                   </select>
                   <div className="absolute right-4 top-11 pointer-events-none">
-                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <svg
+                      className="w-5 h-5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -386,7 +449,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 {passwordError && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
                     <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-600 font-medium">{passwordError}</p>
+                    <p className="text-sm text-red-600 font-medium">
+                      {passwordError}
+                    </p>
                   </div>
                 )}
 
@@ -409,11 +474,17 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               <div className="mt-6 pt-6 border-t border-gray-200">
                 <p className="text-center text-xs text-gray-500 leading-relaxed">
                   By creating an account, you agree to our{" "}
-                  <a href="#" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+                  <a
+                    href="#"
+                    className="text-indigo-600 hover:text-indigo-700 font-semibold"
+                  >
                     Terms of Service
                   </a>{" "}
                   and{" "}
-                  <a href="#" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+                  <a
+                    href="#"
+                    className="text-indigo-600 hover:text-indigo-700 font-semibold"
+                  >
                     Privacy Policy
                   </a>
                 </p>

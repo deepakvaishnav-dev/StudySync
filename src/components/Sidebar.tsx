@@ -6,6 +6,7 @@ import {
   Calendar,
   BrainCircuit,
   UserCircle,
+  GraduationCap,
   X,
 } from "lucide-react";
 import { ViewMode } from "../types";
@@ -44,23 +45,26 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar */}
       <aside
-        className={`
-        fixed top-0 left-0 h-full bg-white border-r border-gray-200 z-50 transition-transform duration-300 w-64
-        ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-      `}
+        className={`fixed top-0 left-0 h-full w-64 bg-gradient-to-b from-indigo-600 to-purple-700 text-white shadow-2xl transform transition-transform duration-300 ease-in-out z-50 pt-safe ${
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
       >
-        <div className="p-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <BookOpen className="text-white w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold text-gray-900 tracking-tight">
+        <div className="p-6 border-b border-white/20">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <GraduationCap className="w-8 h-8" />
               StudySync
-            </span>
+            </h1>
+            {/* Close button for mobile */}
+            <button
+              onClick={() => setIsOpen(false)}
+              className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
+              aria-label="Close sidebar"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
-          <button onClick={() => setIsOpen(false)} className="lg:hidden">
-            <X className="w-6 h-6" />
-          </button>
+          <p className="text-indigo-100 text-sm mt-1">Smart Study Companion</p>
         </div>
 
         <nav className="mt-4 px-4 space-y-1">
@@ -75,8 +79,8 @@ const Sidebar: React.FC<SidebarProps> = ({
                 w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all
                 ${
                   currentView === item.id
-                    ? "bg-indigo-50 text-indigo-700 font-semibold"
-                    : "text-gray-600 hover:bg-gray-50"
+                    ? "bg-white/20 text-white font-semibold backdrop-blur-sm"
+                    : "text-indigo-100 hover:bg-white/10"
                 }
               `}
             >
@@ -86,8 +90,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 w-full p-6">
-          <div className="bg-indigo-600 rounded-2xl p-4 text-white">
+        <div className="absolute bottom-0 left-0 w-full p-6 pb-safe">
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 text-white border border-white/20">
             <p className="text-xs font-medium opacity-80 mb-1">PRO PLAN</p>
             <p className="text-sm font-bold mb-3">Unlimited AI Notes</p>
             <button className="w-full bg-white text-indigo-600 text-xs font-bold py-2 rounded-lg hover:bg-indigo-50 transition-colors">

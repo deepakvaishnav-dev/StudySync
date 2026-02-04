@@ -58,14 +58,14 @@ const Homepage: React.FC<HomepageProps> = ({
             </span>
           </div>
 
-          <h1 className="text-6xl lg:text-8xl font-black text-slate-900 leading-tight tracking-tight animate-fade-in-up delay-100">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black text-slate-900 leading-tight tracking-tight animate-fade-in-up delay-100">
             Master Your <br />
             <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600">
               Academic Journey
             </span>
           </h1>
 
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed animate-fade-in-up delay-200">
+          <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed animate-fade-in-up delay-200">
             Organize your studies, generate AI-powered tests, and track your
             progress with beautiful analytics. Everything you need to excel, all
             in one place.
@@ -93,7 +93,7 @@ const Homepage: React.FC<HomepageProps> = ({
         </div>
 
         {/* Features Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mt-24 animate-fade-in-up delay-500">
+        <div className="grid md:grid-cols-3 gap-4 sm:gap-6 mt-16 sm:mt-24 animate-fade-in-up delay-500">
           {[
             {
               icon: Zap,

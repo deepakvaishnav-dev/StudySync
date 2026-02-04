@@ -225,27 +225,27 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="max-w-400 mx-auto p-6 md:p-10 space-y-8">
         {/* Hero Header */}
-        <div className="relative overflow-hidden bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-8 md:p-12 shadow-2xl">
+        <div className="relative overflow-hidden bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl">
           {/* Decorative Elements */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
 
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
             <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30">
-                  <span className="text-white text-sm font-bold">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3">
+                <div className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30">
+                  <span className="text-white text-xs sm:text-sm font-bold">
                     Level {Math.floor(productivityScore / 20) + 1}
                   </span>
                 </div>
-                <div className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30 flex items-center gap-2">
+                <div className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30 flex items-center gap-2">
                   <Flame className="w-4 h-4 text-orange-300" />
-                  <span className="text-white text-sm font-bold">
+                  <span className="text-white text-xs sm:text-sm font-bold">
                     {stats.streakDays} Day Streak
                   </span>
                 </div>
               </div>
-              <h1 className="text-4xl md:text-5xl font-black text-white mb-2">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-2">
                 Welcome back, Student! 👋
               </h1>
               <p className="text-white/90 text-lg font-medium">
@@ -265,7 +265,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {statCards.map((stat, i) => (
             <div
               key={i}
@@ -308,7 +308,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
         </div>
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Study Progress */}
           <div className="lg:col-span-2 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
             <div className="flex items-center justify-between mb-8">
@@ -350,8 +350,8 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
               </div>
             </div>
 
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-64 sm:h-80">
+              <ResponsiveContainer width="100%" height="100%" minHeight={200}>
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="colorStudy" x1="0" y1="0" x2="0" y2="1">

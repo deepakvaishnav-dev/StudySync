@@ -270,28 +270,37 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Sidebar
-        currentView={currentView}
-        setView={setCurrentView}
-        isOpen={isSidebarOpen}
-        setIsOpen={setIsSidebarOpen}
-      />
+    <div className="min-h-screen flex bg-gray-50 pb-safe">
+      {!isAuthenticated ? (
+        <Login onLogin={handleLogin} />
+      ) : (
+        <>
+          <Sidebar
+            currentView={currentView}
+            setView={setCurrentView}
+            isOpen={isSidebarOpen}
+            setIsOpen={setIsSidebarOpen}
+          />
 
-      <main className="flex-1 lg:ml-64 p-4 md:p-8 lg:p-12 relative">
-        {/* Mobile Header */}
-        <div className="lg:hidden flex items-center gap-4 mb-8">
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="p-2 bg-white rounded-xl border border-gray-200 shadow-sm"
-          >
-            <Menu className="w-6 h-6 text-gray-600" />
-          </button>
-          <span className="text-xl font-bold tracking-tight">StudySync</span>
-        </div>
+          {/* Mobile Header */}
+          <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-gray-200 z-40 px-4 py-3 flex items-center justify-between pt-safe">
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="p-3 rounded-lg hover:bg-gray-100 transition-colors"
+            >
+              <Menu className="w-7 h-7 text-gray-700" />
+            </button>
+            <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              StudySync
+            </h1>
+            <div className="w-10" /> {/* Spacer for centering */}
+          </div>
 
-        {renderContent()}
-      </main>
+          <main className="flex-1 lg:ml-64 p-3 sm:p-4 md:p-8 lg:p-12 pt-20 lg:pt-8">
+            {renderContent()}
+          </main>
+        </>
+      )}
 
       {/* Fullscreen Reading Mode overlay */}
       {readingNote && (
