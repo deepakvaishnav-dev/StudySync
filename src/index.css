@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Touch-friendly tap highlights */
+/* Touch-friendly tap highlights and prevent zoom */
 * {
   -webkit-tap-highlight-color: rgba(99, 102, 241, 0.1);
+  touch-action: manipulation; /* Prevents double-tap zoom */
 }
 
 /* Smooth scrolling */
