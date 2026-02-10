@@ -6,6 +6,24 @@
   touch-action: manipulation; /* Prevents double-tap zoom */
 }
 
+html,
+body {
+  /* Prevent bounce effect and reinforce zoom prevention */
+  overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;
+  height: 100%;
+  width: 100%;
+  overflow: hidden; /* Let the app handle scrolling via specific containers */
+}
+
+/* Ensure the root element takes full height */
+#root {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto; /* Allow scrolling within the app */
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
