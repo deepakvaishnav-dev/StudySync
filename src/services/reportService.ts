@@ -35,6 +35,13 @@ export const reportService = {
       return;
     }
 
+    // Initialize EmailJS explicitly (sometimes helps with 412 errors)
+    try {
+      emailjs.init(config.publicKey);
+    } catch (initError) {
+      console.error("Failed to initialize EmailJS:", initError);
+    }
+
     // Send multiple variants to try and match whatever the user's template has
     const templateParams = {
       to_email: toEmail,
@@ -52,14 +59,20 @@ export const reportService = {
       ...extraParams, // Merge specific fields (score, rank, etc)
     };
 
-    // console.log("[EmailJS] Sending with params:", templateParams);
+    // console.log("[EmailJS] Attempting to send with config:", {
+    //   serviceId: config.serviceId,
+    //   templateId: config.templateId,
+    //   publicKey: config.publicKey
+    //     ? `${config.publicKey.substring(0, 5)}...`
+    //     : "MISSING",
+    // });
 
     try {
       await emailjs.send(
         config.serviceId,
         config.templateId,
         templateParams,
-        config.publicKey,
+        config.publicKey, // redundant if init() called but good for robustness
       );
       // console.log(`Email sent successfully to ${toEmail}`);
       // alert(`Email report sent to ${toEmail}!`);
@@ -77,8 +90,29 @@ export const reportService = {
             `Ensure the "To Email" field is set to: {{to_email}}\n` +
             `(Currently it might be empty or using a different variable name).`,
         );
+      } else if (err?.text?.includes("Gmail_API: Invalid grant")) {
+        alert(
+          `Email Service Error: Gmail Token Expired.\n\n` +
+            `The connection between EmailJS and Gmail has expired.\n` +
+            `FIX:\n` +
+            `1. Go to EmailJS Dashboard (emailjs.com)\n` +
+            `2. Go to "Email Services" -> Click on your Gmail Service\n` +
+            `3. Click "Reconnect Service" or "Connect Account" to re-authorize Gmail.\n` +
+            `4. Try again.`,
+        );
+      } else if (err?.status === 412) {
+        alert(
+          `Email Configuration Error (412): Precondition Failed.\n\n` +
+            `Error Details: ${err?.text}\n\n` +
+            `Common causes:\n` +
+            `1. Public Key is invalid in .env\n` +
+            `2. Private Key is required (unlikely for client-side)\n` +
+            `3. Service is disabled or rate-limited.`,
+        );
       } else {
-        alert("Failed to send email report. Check console for details.");
+        alert(
+          `Failed to send email report. Error: ${err?.text || "Unknown error"}. Check console for details.`,
+        );
       }
     }
   },
