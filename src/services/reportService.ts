@@ -2,7 +2,8 @@ import { userDataService } from "./userData";
 import type { UserStats } from "./userData";
 import emailjs from "@emailjs/browser";
 
-const REPORT_KEY = "studysync_last_report_date";
+const WEEKLY_REPORT_KEY = "studysync_last_report_date";
+const MONTHLY_REPORT_KEY = "studysync_last_monthly_report_date";
 
 // Helper to get env vars
 const getEmailConfig = () => ({
@@ -59,14 +60,6 @@ export const reportService = {
       ...extraParams, // Merge specific fields (score, rank, etc)
     };
 
-    // console.log("[EmailJS] Attempting to send with config:", {
-    //   serviceId: config.serviceId,
-    //   templateId: config.templateId,
-    //   publicKey: config.publicKey
-    //     ? `${config.publicKey.substring(0, 5)}...`
-    //     : "MISSING",
-    // });
-
     try {
       await emailjs.send(
         config.serviceId,
@@ -74,8 +67,6 @@ export const reportService = {
         templateParams,
         config.publicKey, // redundant if init() called but good for robustness
       );
-      // console.log(`Email sent successfully to ${toEmail}`);
-      // alert(`Email report sent to ${toEmail}!`);
     } catch (error) {
       console.error("Failed to send email:", error);
 
@@ -144,61 +135,120 @@ export const reportService = {
     }
   },
 
-  // Weekly Report
-  checkAndSendWeeklyReport: async () => {
+  // Regular Reports (Weekly & Monthly)
+  checkAndSendReports: async () => {
     const profile = userDataService.getUserProfile();
     if (!profile) return;
 
-    const lastReportDate = localStorage.getItem(REPORT_KEY);
     const today = new Date();
 
-    let shouldSend = false;
-    if (!lastReportDate) {
-      shouldSend = true;
+    // --- Weekly Report Check ---
+    const lastWeeklyDate = localStorage.getItem(WEEKLY_REPORT_KEY);
+    let sendWeekly = false;
+
+    if (!lastWeeklyDate) {
+      sendWeekly = true;
     } else {
-      const last = new Date(lastReportDate);
+      const last = new Date(lastWeeklyDate);
       const diffTime = Math.abs(today.getTime() - last.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       if (diffDays >= 7) {
-        shouldSend = true;
+        sendWeekly = true;
       }
     }
 
-    if (shouldSend) {
-      const stats = userDataService.getStats();
+    if (sendWeekly) {
+      // Get stats for LAST 7 DAYS only using the new helper
+      // Note: getPeriodStats is expected to be available in userDataService
+      // If TS errors, ensure userDataService definition includes it.
+      // @ts-ignore - Assuming getPeriodStats is added
+      const weeklyStats = userDataService.getPeriodStats
+        ? userDataService.getPeriodStats(7)
+        : userDataService.getStats();
+
       // Send to both
       if (profile.email) {
-        await reportService.sendWeeklyReport(
+        await reportService.sendPeriodReport(
           profile.email,
           profile.name,
-          stats,
+          weeklyStats,
           "Student",
+          "Weekly",
         );
       }
       if (profile.parentEmail) {
-        await reportService.sendWeeklyReport(
+        await reportService.sendPeriodReport(
           profile.parentEmail,
           profile.name,
-          stats,
+          weeklyStats,
           "Parent",
+          "Weekly",
         );
       }
-      localStorage.setItem(REPORT_KEY, today.toISOString());
+      localStorage.setItem(WEEKLY_REPORT_KEY, today.toISOString());
+    }
+
+    // --- Monthly Report Check ---
+    const lastMonthlyDate = localStorage.getItem(MONTHLY_REPORT_KEY);
+    let sendMonthly = false;
+
+    if (!lastMonthlyDate) {
+      // If never sent, maybe wait? Or send immediately?
+      // Usually better to wait for at least some data, but let's send if it's the first time
+      // to verify it works, OR we could treat it same as weekly.
+      // Let's send it to initialize the cycle.
+      sendMonthly = true;
+    } else {
+      const last = new Date(lastMonthlyDate);
+      const diffTime = Math.abs(today.getTime() - last.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays >= 30) {
+        sendMonthly = true;
+      }
+    }
+
+    if (sendMonthly) {
+      // Get stats for LAST 30 DAYS
+      // @ts-ignore
+      const monthlyStats = userDataService.getPeriodStats
+        ? userDataService.getPeriodStats(30)
+        : userDataService.getStats();
+
+      if (profile.email) {
+        await reportService.sendPeriodReport(
+          profile.email,
+          profile.name,
+          monthlyStats,
+          "Student",
+          "Monthly",
+        );
+      }
+      if (profile.parentEmail) {
+        await reportService.sendPeriodReport(
+          profile.parentEmail,
+          profile.name,
+          monthlyStats,
+          "Parent",
+          "Monthly",
+        );
+      }
+      localStorage.setItem(MONTHLY_REPORT_KEY, today.toISOString());
     }
   },
 
-  sendWeeklyReport: async (
+  sendPeriodReport: async (
     email: string,
     studentName: string,
     stats: UserStats,
     recipientType: string,
+    period: "Weekly" | "Monthly",
   ) => {
     const message =
-      `This is the Weekly Progress Report for ${studentName}.\n\n` +
-      `Summary of activity:\n` +
+      `This is the ${period} Progress Report for ${studentName}.\n\n` +
+      `Summary of activity for the last ${period === "Weekly" ? "7 days" : "30 days"}:\n` +
       `----------------------------------------\n` +
       `🔥 Current Streak: ${stats.streakDays} days\n` +
-      `📚 Total Study Time: ${(stats.totalStudyMinutes / 60).toFixed(1)} hours\n` +
+      `📚 Study Time: ${(stats.totalStudyMinutes / 60).toFixed(1)} hours\n` +
       `📝 Notes Created: ${stats.totalNotes}\n` +
       `✅ Tests Taken: ${stats.totalTests}\n` +
       `----------------------------------------\n\n` +
@@ -207,7 +257,7 @@ export const reportService = {
     await reportService.sendEmail(
       email,
       recipientType,
-      `Weekly Progress Report: ${studentName}`,
+      `${period} Progress Report: ${studentName}`,
       message,
     );
   },

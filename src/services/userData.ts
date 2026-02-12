@@ -171,6 +171,36 @@ export const userDataService = {
     return result;
   },
 
+  // Get stats for a specific period (e.g., last 7 days, last 30 days)
+  getPeriodStats: (days: number): UserStats => {
+    const stats = getUserStats();
+    const today = new Date();
+    const cutoffDate = new Date();
+    cutoffDate.setDate(today.getDate() - days);
+
+    const periodHistory = stats.dailyHistory.filter((activity) => {
+      return new Date(activity.date) >= cutoffDate;
+    });
+
+    const totalNotes = periodHistory.reduce(
+      (sum, d) => sum + d.notesCreated,
+      0,
+    );
+    const totalTests = periodHistory.reduce((sum, d) => sum + d.testsTaken, 0);
+    const totalStudyMinutes = periodHistory.reduce(
+      (sum, d) => sum + d.studyMinutes,
+      0,
+    );
+
+    return {
+      ...stats,
+      totalNotes,
+      totalTests,
+      totalStudyMinutes,
+      // Streak and lastStudyDate remain global
+    };
+  },
+
   // Helper to expose storage key generation for other components
   getStorageKey: (baseKey: string) => {
     const profile = getCurrentProfile();

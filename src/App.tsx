@@ -134,7 +134,7 @@ const App: React.FC = () => {
   // Check for weekly report on auth change
   React.useEffect(() => {
     if (isAuthenticated) {
-      reportService.checkAndSendWeeklyReport();
+      reportService.checkAndSendReports();
     }
   }, [isAuthenticated]);
 
