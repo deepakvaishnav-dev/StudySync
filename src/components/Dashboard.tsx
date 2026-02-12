@@ -59,6 +59,9 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
       setChartData(
         userDataService.getChartData(selectedPeriod === "week" ? 7 : 30),
       );
+      // Force update for weekly stats is handled by component re-render
+      // since weeklyStats is derived in render body, but we need to trigger it.
+      // setStats triggers re-render, so getPeriodStats will be called again.
     };
 
     window.addEventListener("user-stats-updated", handleStatsUpdate);
@@ -72,9 +75,13 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
   };
 
   // Weekly goal progress
+  // Weekly goal progress
+  const weeklyStats = userDataService.getPeriodStats
+    ? userDataService.getPeriodStats(7)
+    : stats;
   const weeklyGoal = 20;
   const weeklyProgress = Math.min(
-    (stats.totalStudyMinutes / 60 / weeklyGoal) * 100,
+    (weeklyStats.totalStudyMinutes / 60 / weeklyGoal) * 100,
     100,
   );
 
@@ -435,7 +442,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
               <div className="flex justify-between items-center py-2 border-t border-white/20">
                 <span className="text-white/90 font-medium">Completed</span>
                 <span className="font-bold">
-                  {(stats.totalStudyMinutes / 60).toFixed(1)}h
+                  {(weeklyStats.totalStudyMinutes / 60).toFixed(1)}h
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -443,7 +450,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
                 <span className="font-bold">
                   {Math.max(
                     0,
-                    weeklyGoal - stats.totalStudyMinutes / 60,
+                    weeklyGoal - weeklyStats.totalStudyMinutes / 60,
                   ).toFixed(1)}
                   h
                 </span>
