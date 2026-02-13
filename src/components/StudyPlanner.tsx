@@ -211,12 +211,12 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 overflow-hidden">
         {/* Header */}
         <header className="animate-slideUp">
-          <div className="flex items-start justify-between mb-8">
+          <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
             <div>
-              <h1 className="text-6xl font-bold  mb-3 tracking-tight">
+              <h1 className="text-4xl md:text-6xl font-bold mb-3 tracking-tight text-slate-900">
                 Study Planner
               </h1>
               <p className="text-lg text-slate-600 max-w-xl">
@@ -495,7 +495,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
           {/* Main Task List */}
           <div className="lg:col-span-3 stagger-4 animate-slideUp">
             {/* Filter Bar */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4 md:gap-0">
               <h2 className="text-3xl font-bold text-slate-900">
                 Your Sessions
               </h2>

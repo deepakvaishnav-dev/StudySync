@@ -60,7 +60,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
   const handleResetQuota = () => {
     if (
       confirm(
-        "Only reset if you have updated your API key (or if using a different one). Continue?"
+        "Only reset if you have updated your API key (or if using a different one). Continue?",
       )
     ) {
       resetQuotaStatus();
@@ -124,29 +124,34 @@ const NotesModule: React.FC<NotesModuleProps> = ({
 
       if (errorMessage.includes("QUOTA_EXHAUSTED")) {
         setError(
-          "Daily quota exceeded. Please wait for reset or upgrade your plan."
+          "Daily quota exceeded. Please wait for reset or upgrade your plan.",
         );
         setQuotaStatus(getQuotaStatus());
       } else if (errorMessage.includes("RATE_LIMITED")) {
         setError(
-          "You're making requests too quickly. Please wait a moment and try again."
+          "You're making requests too quickly. Please wait a moment and try again.",
         );
       } else if (errorMessage.includes("API_KEY_MISSING")) {
         setError(
-          "API key is missing. Please add VITE_API_KEY to your .env file."
+          "API key is missing. Please add VITE_API_KEY to your .env file.",
         );
-      } else if (errorMessage.includes("leaked") || errorMessage.includes("PERMISSION_DENIED")) {
-         setError("Your API key has been compromised. Please generate a new key at Google AI Studio and update your .env file.");
+      } else if (
+        errorMessage.includes("leaked") ||
+        errorMessage.includes("PERMISSION_DENIED")
+      ) {
+        setError(
+          "Your API key has been compromised. Please generate a new key at Google AI Studio and update your .env file.",
+        );
       } else if (
         errorMessage.includes("Failed to fetch") ||
         errorMessage.includes("NetworkError")
       ) {
         setError(
-          "Network connection error. Please check your internet and try again."
+          "Network connection error. Please check your internet and try again.",
         );
       } else {
         setError(
-          "Failed to generate notes. Please check your API key and try again."
+          "Failed to generate notes. Please check your API key and try again.",
         );
       }
     } finally {
@@ -190,7 +195,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
       const updatedNotes = notes.map((n) =>
         n.id === editingNote.id
           ? { ...n, title: editTitle, content: editContent }
-          : n
+          : n,
       );
       setNotes(updatedNotes);
       setEditingNote(null);
@@ -215,7 +220,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
 
   const handleToggleBookmark = (noteId: string) => {
     const updatedNotes = notes.map((n) =>
-      n.id === noteId ? { ...n, isBookmarked: !n.isBookmarked } : n
+      n.id === noteId ? { ...n, isBookmarked: !n.isBookmarked } : n,
     );
     setNotes(updatedNotes);
   };
@@ -437,7 +442,7 @@ const NotesModule: React.FC<NotesModuleProps> = ({
       <div className="relative overflow-hidden bg-linear-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-8 text-white shadow-2xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
-        
+
         <div className="relative">
           <div className="flex items-center gap-2 mb-4">
             <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
