@@ -229,7 +229,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="max-w-400 mx-auto p-6 md:p-10 space-y-8">
         {/* Hero Header */}
         <div className="relative overflow-hidden bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl">
@@ -317,7 +317,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Study Progress */}
-          <div className="lg:col-span-2 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+          <div className="min-w-0 lg:col-span-2 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-indigo-100 rounded-xl">
@@ -357,7 +357,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
               </div>
             </div>
 
-            <div className="h-64 sm:h-80">
+            <div className="w-full h-64 sm:h-80">
               <ResponsiveContainer width="100%" height="100%" minHeight={200}>
                 <AreaChart data={chartData}>
                   <defs>
@@ -398,13 +398,13 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
           </div>
 
           {/* Weekly Goal */}
-          <div className="bg-linear-to-br from-indigo-500 to-purple-600 rounded-2xl p-8 shadow-lg text-white">
+          <div className="min-w-0 bg-linear-to-br from-indigo-500 to-purple-600 rounded-2xl p-8 shadow-lg text-white">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-black">Weekly Goal</h3>
               <Target className="w-6 h-6" />
             </div>
 
-            <div className="relative h-48 mb-6">
+            <div className="w-full relative h-48 mb-6">
               <ResponsiveContainer width="100%" height="100%">
                 <RadialBarChart
                   cx="50%"
@@ -462,7 +462,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
         {/* Subject Breakdown & Achievements */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Subject Breakdown */}
-          <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+          <div className="min-w-0 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-purple-100 rounded-xl">
                 <BarChart3 className="w-6 h-6 text-purple-600" />
@@ -475,7 +475,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
               </div>
             </div>
 
-            <div className="h-64">
+            <div className="w-full h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={subjectData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />

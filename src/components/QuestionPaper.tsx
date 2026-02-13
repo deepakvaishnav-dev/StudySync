@@ -229,7 +229,7 @@ const QuestionPaperGenerator: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
         

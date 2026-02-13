@@ -1,41 +1,40 @@
 @import "tailwindcss";
 
-/* Touch-friendly tap highlights and prevent zoom */
+/* Better mobile touch behavior */
 * {
   -webkit-tap-highlight-color: rgba(99, 102, 241, 0.1);
-  touch-action: manipulation;
+  touch-action: manipulation; /* Prevents double-tap zoom, allows scroll */
 }
 
+/* Standard Window Scrolling */
 html,
 body {
-  /* Prevent bounce effect and reinforce zoom prevention */
-  overscroll-behavior-y: none;
-  touch-action: pan-x pan-y;
-  height: 100%;
   width: 100%;
-  overflow: hidden; /* Let the app handle scrolling via specific containers */
-}
-
-/* Ensure the root element takes full height */
-#root {
-  height: 100%;
-  width: 100%;
-  overflow-y: auto; /* Allow scrolling within the app */
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-  /* Prevent text size adjustment on iOS */
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* Prevent horizontal scroll */
   -webkit-text-size-adjust: 100%;
 }
 
-/* Improve font rendering */
+/* Allow body to scroll naturally */
 body {
+  font-family: "Inter", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #f9fafb; /* gray-50 fallback */
+}
+
+/* Remove scroll constraints from root */
+#root {
+  width: 100%;
+  min-height: 100vh; /* Ensure full height */
+}
+
+/* Only apply stable gutter on desktop */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-gutter: stable;
+  }
 }
 
 /* Safe area support for notched devices */
@@ -65,7 +64,7 @@ body {
   }
 }
 
-/* Custom breakpoint for extra small devices */
+/* Custom breakpoint */
 @media (min-width: 375px) {
   .xs\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

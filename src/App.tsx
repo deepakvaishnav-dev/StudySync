@@ -270,39 +270,36 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex bg-gray-50 pb-safe">
-      {!isAuthenticated ? (
-        <Login onLogin={handleLogin} />
-      ) : (
-        <>
-          <Sidebar
-            currentView={currentView}
-            setView={setCurrentView}
-            isOpen={isSidebarOpen}
-            setIsOpen={setIsSidebarOpen}
-          />
+    <div className="flex w-full bg-gray-50 pb-safe">
+      <Sidebar
+        currentView={currentView}
+        setView={setCurrentView}
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
+      />
 
-          {/* Mobile Header */}
-          <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-gray-200 z-40 px-4 py-3 flex items-center justify-between pt-safe">
-            <button
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <Menu className="w-7 h-7 text-gray-700" />
-            </button>
-            <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              StudySync
-            </h1>
-            <div className="w-10" /> {/* Spacer for centering */}
-          </div>
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-40 px-4 py-3 flex items-center justify-between pt-safe">
+        <button
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          className="p-3 rounded-lg hover:bg-gray-100 transition-colors"
+        >
+          <Menu className="w-7 h-7 text-gray-700" />
+        </button>
 
-          <main className="flex-1 lg:ml-64 p-3 sm:p-4 md:p-8 lg:p-12 pt-20 lg:pt-8">
-            {renderContent()}
-          </main>
-        </>
-      )}
+        <h1 className="text-lg font-bold bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+          StudySync
+        </h1>
 
-      {/* Fullscreen Reading Mode overlay */}
+        <div className="w-10" />
+      </div>
+
+      {/* Main Content */}
+      <main className="flex-1 lg:ml-64 p-3 sm:p-4 md:p-8 lg:p-12 pt-20 lg:pt-8">
+        {renderContent()}
+      </main>
+
+      {/* Reading Mode Overlay */}
       {readingNote && (
         <ReadingMode note={readingNote} onBack={() => setReadingNote(null)} />
       )}

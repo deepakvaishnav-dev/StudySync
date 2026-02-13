@@ -125,7 +125,7 @@ const StudyPlanner: React.FC<StudyPlannerProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-blue-50">
+    <div className="bg-linear-to-br from-slate-50 via-white to-blue-50">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
         
